@@ -1,0 +1,55 @@
+# Version control / IDE
+.git
+.gitignore
+.vscode
+.idea
+*.md
+
+# Python
+__pycache__
+*.py[cod]
+*.egg-info
+.venv
+venv
+env
+ENV
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Secrets — NEVER bake into the image
+serviceAccountKey.json
+*serviceAccount*.json
+*credential*.json
+*secret*.json
+*.pem
+*.key
+*.crt
+*.p12
+.env
+.env.*
+
+# Heavy / local data (mount or download instead)
+bukan_herbal_dataset/
+training/
+uploads/*
+!uploads/.gitkeep
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.h5
+models/*.tflite
+models/*.bin
+*.zip
+*.tar.gz
+*.tgz
+
+# Scratch / notebooks
+*.ipynb
+test.py
+services/yolo_service.py
+
+# OS
+.DS_Store
+Thumbs.db
+*.log

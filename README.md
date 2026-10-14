@@ -1,6 +1,6 @@
 # HerbalScan API
 
-Backend REST API untuk identifikasi tanaman herbal dari foto daun. Menerima upload gambar, menjalankan klasifikasi (MobileNetV3 + background removal), lalu mengembalikan data tanaman dalam format JSON. Frontend dikonsumsi terpisah (Flutter).
+Backend REST API untuk identifikasi tanaman herbal dari foto daun. Menerima upload gambar, menjalankan klasifikasi (MobileNetV3 + background removal), lalu mengembalikan data tanaman dalam format JSON. Frontend terpisah (Flutter).
 
 ---
 

@@ -9,7 +9,11 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from config import Config
 from services.ml_service import predict_leaf
-from services.firestore_service import save_scan_history
+from services.firestore_service import (
+    save_scan_history,
+    get_all_plants,
+    get_plant_by_id,
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = Config.UPLOAD_FOLDER
@@ -61,6 +65,8 @@ def root():
         "docs": "/docs",
         "endpoints": {
             "health": "GET /health",
+            "plants": "GET /api/plants",
+            "plant_detail": "GET /api/plants/{class_id}",
             "classify": "POST /api/classify",
             "uploaded_file": "GET /uploads/{filename}",
         },
@@ -71,6 +77,61 @@ def root():
 def health():
     """Liveness probe for container orchestrators."""
     return {"status": "ok"}
+
+
+# ──────────────────────────────────────
+# Plant Catalog API
+# ──────────────────────────────────────
+
+@app.get("/api/plants")
+def api_get_plants(search: Optional[str] = None):
+    """
+    Get list of all herbal plants.
+    Supports optional case-insensitive search by name, latin_name, class_id, or benefits.
+    """
+    plants = get_all_plants()
+    if search:
+        q = search.lower().strip()
+
+        def match_plant(p):
+            if (
+                q in p.get("name", "").lower()
+                or q in p.get("latin_name", "").lower()
+                or q in p.get("class_id", "").lower()
+                or any(q in str(t).lower() for t in p.get("tag", []))
+            ):
+                return True
+
+            for b in p.get("benefit", []):
+                if isinstance(b, dict):
+                    if q in b.get("name", "").lower() or q in b.get("description", "").lower():
+                        return True
+                elif isinstance(b, str) and q in b.lower():
+                    return True
+
+            for b in p.get("benefits", []):
+                if isinstance(b, str) and q in b.lower():
+                    return True
+
+            return False
+
+        plants = [p for p in plants if match_plant(p)]
+    return JSONResponse({"total": len(plants), "data": plants})
+
+
+@app.get("/api/plants/{class_id}")
+def api_get_plant_detail(class_id: str):
+    """
+    Get detailed information for a single herbal plant by its class_id.
+    """
+    clean_id = class_id.strip().lower().replace(" ", "_")
+    plant = get_plant_by_id(clean_id)
+    if not plant:
+        return JSONResponse(
+            {"error": f"Tanaman dengan ID '{class_id}' tidak ditemukan."},
+            status_code=404,
+        )
+    return JSONResponse(plant)
 
 
 # ──────────────────────────────────────

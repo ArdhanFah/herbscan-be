@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 logger = logging.getLogger("firestore_service")
 
@@ -57,6 +57,76 @@ def get_plant_from_firestore(class_id: str) -> Optional[Dict[str, Any]]:
             return doc.to_dict()
     except Exception as e:
         logger.error(f"[Firestore] Error fetching plant {class_id}: {e}")
+
+    return None
+
+
+def get_all_plants() -> List[Dict[str, Any]]:
+    """
+    Retrieve all plant catalog data.
+    Attempts Firestore 'plants' collection first, falls back to data/herbal_metadata.json.
+    """
+    client = init_firebase()
+    if client is not None:
+        try:
+            docs = client.collection("plants").stream()
+            plants = []
+            for doc in docs:
+                data = doc.to_dict()
+                if "class_id" not in data:
+                    data["class_id"] = doc.id
+                plants.append(data)
+            if plants:
+                return plants
+        except Exception as e:
+            logger.error(f"[Firestore] Error fetching all plants from Firestore: {e}")
+
+    # Fallback to local JSON
+    metadata_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "herbal_metadata.json"
+    )
+    if os.path.exists(metadata_path):
+        try:
+            with open(metadata_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            plants = []
+            for cid, info in data.items():
+                item = dict(info)
+                item["class_id"] = cid
+                plants.append(item)
+            return plants
+        except Exception as e:
+            logger.error(f"[Firestore] Error reading fallback metadata: {e}")
+
+    return []
+
+
+def get_plant_by_id(class_id: str) -> Optional[Dict[str, Any]]:
+    """
+    Retrieve plant catalog data for a single plant by class_id.
+    Attempts Firestore first, falls back to data/herbal_metadata.json.
+    """
+    # 1. Try Firestore
+    plant = get_plant_from_firestore(class_id)
+    if plant:
+        if "class_id" not in plant:
+            plant["class_id"] = class_id
+        return plant
+
+    # 2. Try Fallback JSON
+    metadata_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "herbal_metadata.json"
+    )
+    if os.path.exists(metadata_path):
+        try:
+            with open(metadata_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if class_id in data:
+                item = dict(data[class_id])
+                item["class_id"] = class_id
+                return item
+        except Exception as e:
+            logger.error(f"[Firestore] Error reading fallback metadata: {e}")
 
     return None
 

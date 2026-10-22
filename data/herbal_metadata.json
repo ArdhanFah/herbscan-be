@@ -2,149 +2,588 @@
   "belimbing_wuluh": {
     "name": "Belimbing Wuluh",
     "latin_name": "Averrhoa bilimbi",
+    "kategori_id": "daun_herbal",
     "family": "Oxalidaceae",
-    "is_herbal": true,
-    "description": "Daun belimbing wuluh terkenal dalam pengobatan tradisional untuk mengobati penyakit batuk dan meredakan demam.",
-    "benefits": [
-      "Mengobati batuk dan flu",
-      "Menurunkan tekanan darah tinggi",
-      "Meredakan nyeri rematik",
-      "Anti-bakteri alami"
+    "description": "Daun belimbing wuluh terkenal dalam pengobatan tradisional untuk mengobati batuk berdahak, meredakan demam, dan menstabilkan tekanan darah tinggi.",
+    "tag": [
+      "Batuk",
+      "Demam",
+      "Hipertensi",
+      "Radang"
     ],
-    "usage": "Daun direbus dengan air dan diminum hangat, atau ditumbuk halus untuk dioleskan pada bagian yang pegal."
+    "benefit": [
+      {
+        "icon": "lungs",
+        "name": "Meredakan Batuk & Flu",
+        "description": "Kandungan saponin dan flavonoid membantu mengencerkan dahak pada saluran pernapasan."
+      },
+      {
+        "icon": "thermometer",
+        "name": "Menurunkan Demam",
+        "description": "Memiliki efek antipiretik alami yang membantu menurunkan suhu tubuh saat panas."
+      },
+      {
+        "icon": "heart-pulse",
+        "name": "Mengontrol Tekanan Darah",
+        "description": "Kandungan kalium dan antioksidannya membantu merelaksasi pembuluh darah."
+      }
+    ],
+    "recommendation": {
+      "name": "Air Rebusan Daun Belimbing Wuluh",
+      "description": "Ramuan herbal hangat berkhasiat melegakan pernapasan dan menurunkan panas tubuh.",
+      "warning": "Hindari konsumsi berlebihan bagi penderita gangguan ginjal atau maag kronis karena kadar asam oksalat yang cukup tinggi.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Pilih dan Bersihkan Daun",
+          "description": "Siapkan 5-10 lembar daun belimbing wuluh segar, cuci bersih dengan air mengalir."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus dengan Air Bersih",
+          "description": "Rebus daun dengan 2 gelas air (400 ml) hingga mendidih dan tersisa sekitar 1 gelas."
+        },
+        {
+          "step_number": 3,
+          "name": "Saring dan Minum Hangat",
+          "description": "Saring air rebusan ke dalam cangkir, tambahkan sedikit madu jika terasa terlalu sepat. Minum 1 kali sehari."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+belimbing+wuluh",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "jambu_biji": {
     "name": "Jambu Biji",
     "latin_name": "Psidium guajava",
+    "kategori_id": "daun_herbal",
     "family": "Myrtaceae",
-    "is_herbal": true,
-    "description": "Daun jambu biji kaya akan tannin dan flavonoid, sangat efektif sebagai obat diare alami dan mempercepat penyembuhan luka.",
-    "benefits": [
-      "Obat herbal diare dan gangguan pencernaan",
-      "Meningkatkan kadar trombosit saat DBD",
-      "Menjaga kesehatan mulut dan gusi",
-      "Kaya antioksidan"
+    "description": "Daun jambu biji kaya akan tannin, flavonoid, dan antioksidan tinggi. Sangat efektif menghentikan diare, meningkatkan trombosit saat DBD, dan memelihara kesehatan lambung.",
+    "tag": [
+      "Diare",
+      "DBD",
+      "Pencernaan",
+      "Anti-Bakteri"
     ],
-    "usage": "Rebus beberapa lembar daun jambu biji yang masih muda, saring dan minum air rebusannya."
+    "benefit": [
+      {
+        "icon": "shield-check",
+        "name": "Mengatasi Diare Alami",
+        "description": "Senyawa tannin dan astringen menghambat pertumbuhan bakteri patogen di usus dan memadatkan feses."
+      },
+      {
+        "icon": "activity",
+        "name": "Meningkatkan Trombosit Darah",
+        "description": "Senyawa quercetin terbukti membantu merangsang produksi trombosit pada pasien demam berdarah (DBD)."
+      },
+      {
+        "icon": "smile",
+        "name": "Menjaga Kesehatan Mulut & Gigi",
+        "description": "Sifat antimikroba membantu mengobati sariawan, radang gusi, dan bau mulut."
+      }
+    ],
+    "recommendation": {
+      "name": "Seduhan Pucuk Daun Jambu Biji",
+      "description": "Ramuan alami cepat tanggap untuk meredakan diare dan gangguan pencernaan.",
+      "warning": "Hentikan konsumsi jika diare telah berhenti agar tidak menimbulkan konstipasi (sembelit).",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Petik Pucuk Daun Muda",
+          "description": "Ambil 5-7 lembar daun jambu biji muda yang segar lalu cuci bersih dengan air matang."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus Hingga Pekat",
+          "description": "Rebus dalam 2 gelas air selama 10-15 menit hingga air menyusut menjadi 1 gelas."
+        },
+        {
+          "step_number": 3,
+          "name": "Saring dan Minum Hangat",
+          "description": "Saring air rebusan, beri sedikit garam atau madu, minum 2 kali sehari hingga diare reda."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+jambu+biji+untuk,+diare",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "jeruk_nipis": {
     "name": "Jeruk Nipis",
     "latin_name": "Citrus aurantiifolia",
+    "kategori_id": "daun_herbal",
     "family": "Rutaceae",
-    "is_herbal": true,
-    "description": "Daun jeruk nipis mengandung minyak atsiri beraroma segar yang berfungsi sebagai antiseptik dan pelancar pernapasan.",
-    "benefits": [
-      "Meredakan flu dan hidung tersumbat",
-      "Menghilangkan bau badan",
-      "Anti-bakteri dan antiseptik",
-      "Memberikan efek relaksasi"
+    "description": "Daun jeruk nipis mengandung minyak atsiri beraroma segar yang berfungsi sebagai antiseptik, pereda flu batuk, dan pelancar saluran pernapasan.",
+    "tag": [
+      "Flu",
+      "Relaksasi",
+      "Bau Badan",
+      "Antiseptik"
     ],
-    "usage": "Direbus untuk dihirup uap aromanya atau dicampurkan dalam air mandi herbal."
+    "benefit": [
+      {
+        "icon": "wind",
+        "name": "Melegakan Pernapasan & Flu",
+        "description": "Aroma minyak atsiri (limonene) membantu melegakan hidung tersumbat dan melegakan tenggorokan."
+      },
+      {
+        "icon": "sparkles",
+        "name": "Menghilangkan Bau Badan",
+        "description": "Zat antiseptik alaminya menekan perkembangbiakan bakteri penyebab bau badan."
+      },
+      {
+        "icon": "heart",
+        "name": "Aromaterapi Relaksasi",
+        "description": "Aroma sitrus alami memberikan efek menenangkan saraf dan membantu mengurangi stres."
+      }
+    ],
+    "recommendation": {
+      "name": "Uap Inhalasi & Seduhan Daun Jeruk Nipis",
+      "description": "Terapi uap hangat aromatik untuk melegakan hidung mampet dan tenggorokan gatal.",
+      "warning": "Jaga jarak wajah dari air mendidih agar uap panas tidak mengiritasi kulit wajah atau mata.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Remas Daun Segar",
+          "description": "Cuci 8-10 lembar daun jeruk nipis, remas-remas hingga minyak aromaterapinya tercium kuat."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus dalam Air Mendidih",
+          "description": "Didihkan 3 gelas air, masukkan remasan daun dan biarkan mendidih selama 5 menit."
+        },
+        {
+          "step_number": 3,
+          "name": "Hirup Uap Hangat",
+          "description": "Tuang ke dalam mangkuk lebar, hirup uapnya secara perlahan sambil menutup kepala dengan handuk selama 5-10 menit."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+jeruk+nipis+untuk,+kesehatan",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "kemangi": {
     "name": "Kemangi",
     "latin_name": "Ocimum basilicum",
+    "kategori_id": "daun_herbal",
     "family": "Lamiaceae",
-    "is_herbal": true,
-    "description": "Kemangi adalah tumbuhan aromatik yang sering dikonsumsi sebagai lalapan dan kaya akan zat antioksidan serta minyak atsiri.",
-    "benefits": [
-      "Menghilangkan bau mulut dan bau badan",
-      "Menjaga kesehatan jantung",
-      "Meredakan stres dan kecemasan",
-      "Mengatasi bau tak sedap"
+    "description": "Kemangi adalah tumbuhan aromatik yang kaya akan flavonoid, eugenol, dan zat antioksidan, sangat baik untuk kesehatan kardiovaskular dan menjaga kesegaran napas.",
+    "tag": [
+      "Bau Mulut",
+      "Jantung",
+      "Pencernaan",
+      "Antioksidan"
     ],
-    "usage": "Dikonsumsi langsung sebagai lalapan segar atau diseduh sebagai teh kemangi."
+    "benefit": [
+      {
+        "icon": "sparkles",
+        "name": "Mengatasi Bau Mulut & Badan",
+        "description": "Senyawa eugenol membunuh mikroba penyebab bau tak sedap pada mulut dan menjaga kesegaran nafas."
+      },
+      {
+        "icon": "heart-pulse",
+        "name": "Menjaga Kesehatan Jantung",
+        "description": "Kandungan magnesium dan beta karoten membantu merelaksasi otot jantung dan pembuluh darah."
+      },
+      {
+        "icon": "shield",
+        "name": "Menangkal Radikal Bebas",
+        "description": "Kaya antioksidan flavonoid yang melindungi sel-sel tubuh dari penuaan dini dan peradangan."
+      }
+    ],
+    "recommendation": {
+      "name": "Lalapan Segar / Teh Seduhan Kemangi",
+      "description": "Penyajian kemangi segar sebagai lalapan sehari-hari atau teh seduh untuk relaksasi pencernaan.",
+      "warning": "Pastikan mencuci bersih dengan air mengalir agar bebas dari residu kotoran dan serangga.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Pilih Daun Segar",
+          "description": "Petik daun kemangi segar yang berwarna hijau cerah dan beraroma wangi khas."
+        },
+        {
+          "step_number": 2,
+          "name": "Cuci Bersih Air Mengalir",
+          "description": "Bilas daun dengan air mengalir atau air matang hangat secara menyeluruh."
+        },
+        {
+          "step_number": 3,
+          "name": "Sajikan Langsung atau Seduh",
+          "description": "Konsumsi sebagai lalapan segar bersama menu harian, atau seduh 1 cangkir air panas selama 5 menit untuk dijadikan teh herbal."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+kemangi+untuk,+kesehatan",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "lidah_buaya": {
     "name": "Lidah Buaya",
     "latin_name": "Aloe vera",
+    "kategori_id": "sukulen_herbal",
     "family": "Asphodelaceae",
-    "is_herbal": true,
-    "description": "Lidah buaya adalah tanaman sukulen yang kaya akan gel bening dengan berbagai manfaat kesehatan dan kecantikan.",
-    "benefits": [
-      "Melembapkan dan menyehatkan kulit",
-      "Mempercepat penyembuhan luka bakar",
-      "Menyehatkan akar rambut"
+    "description": "Tanaman sukulen yang kaya akan gel bening berisi glukomanan, asam amino, vitamin A, C, dan E yang sangat mujarab untuk meredakan radang kulit, luka bakar, dan menutrisi akar rambut.",
+    "tag": [
+      "Kulit",
+      "Luka Bakar",
+      "Rambut",
+      "Radang"
     ],
-    "usage": "Gel dioleskan langsung ke kulit atau dicampurkan dalam minuman penyegar."
+    "benefit": [
+      {
+        "icon": "droplet",
+        "name": "Melembapkan & Menutrisi Kulit",
+        "description": "Gel lidah buaya cepat meresap dan mengunci kelembapan tanpa menyumbat pori-pori kulit."
+      },
+      {
+        "icon": "flame",
+        "name": "Meredakan Luka Bakar & Sengatan Matahari",
+        "description": "Efek pendingin dan anti-inflamasinya mempercepat regenerasi jaringan sel kulit yang terbakar."
+      },
+      {
+        "icon": "sparkles",
+        "name": "Menyehatkan & Memperkuat Rambut",
+        "description": "Enzim proteolitik memperbaiki sel kulit mati di kulit kepala dan menstimulasi pertumbuhan rambut lebat."
+      }
+    ],
+    "recommendation": {
+      "name": "Aplikasi Gel Alami Lidah Buaya",
+      "description": "Penggunaan gel lidah buaya murni untuk perawatan kulit wajah, luka ringan, atau masker rambut.",
+      "warning": "Kupas bersih getah kuning (aloin) yang terletak di bawah kulit hijau karena getah ini bisa memicu rasa gatal pada kulit sensitif.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Potong Pelepah dan Tiriskan",
+          "description": "Potong satu pelepah daun lidah buaya tua, tegakkan selama 10-15 menit untuk membuang getah kuning aloin."
+        },
+        {
+          "step_number": 2,
+          "name": "Kupas dan Ambil Gel",
+          "description": "Buang duri samping, kupas kulit hijau, lalu ambil daging gel bening dan cuci bersih dengan air mengalir."
+        },
+        {
+          "step_number": 3,
+          "name": "Oleskan Merata",
+          "description": "Haluskan gel atau oleskan langsung ke area kulit/rambut, diamkan 15-20 menit sebelum dibilas hingga bersih."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=cara+mengolah+gel+lidah+buaya,+alami",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "nangka": {
     "name": "Nangka",
     "latin_name": "Artocarpus heterophyllus",
+    "kategori_id": "daun_herbal",
     "family": "Moraceae",
-    "is_herbal": true,
-    "description": "Daun nangka mengandung senyawa flavonoid dan kurkuminoid yang membantu mengontrol kadar gula darah dan menyembuhkan luka.",
-    "benefits": [
-      "Membantu mengontrol gula darah (diabetes)",
-      "Mempercepat penyembuhan luka luar",
-      "Anti-oksidan alami",
-      "Meningkatkan imunitas"
+    "description": "Daun pohon nangka mengandung flavonoid, sapogenin, dan senyawa bioaktif yang membantu menurunkan kadar glukosa darah penderita diabetes serta mempercepat penyembuhan borok kulit.",
+    "tag": [
+      "Diabetes",
+      "Gula Darah",
+      "Luka Luar",
+      "Imunitas"
     ],
-    "usage": "Daun tua direbus dan diminum airnya, atau daun ditumbuk halus untuk dioleskan pada borok/luka."
+    "benefit": [
+      {
+        "icon": "activity",
+        "name": "Membantu Menstabilkan Gula Darah",
+        "description": "Zat hipoglikemik alaminya membantu meningkatkan toleransi glukosa dan fungsi insulin."
+      },
+      {
+        "icon": "shield-check",
+        "name": "Mempercepat Pengeringan Luka Luar",
+        "description": "Khasiat antibakteri dan astringen mempercepat pembentukan jaringan baru pada luka/borok."
+      },
+      {
+        "icon": "shield",
+        "name": "Meningkatkan Daya Tahan Tubuh",
+        "description": "Senyawa fitokimianya membantu memperkuat pertahanan tubuh dari infeksi mikroorganisme."
+      }
+    ],
+    "recommendation": {
+      "name": "Air Rebusan Daun Nangka Tua",
+      "description": "Ramuan herbal penurun gula darah alami dan pembersih luka luar.",
+      "warning": "Bagi penderita diabetes yang sedang menggunakan obat penurun gula darah dari dokter, konsultasikan dosis agar terhindar dari hipoglikemia.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Pilih Daun Nangka yang Cukup Tua",
+          "description": "Ambil 7-10 lembar daun nangka yang berwarna hijau tua pekat, cuci bersih hingga terbebas dari getah."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus Perlahan",
+          "description": "Rebus daun dengan 3 gelas air hingga mendidih dan menyusut sampai tersisa 1,5 gelas."
+        },
+        {
+          "step_number": 3,
+          "name": "Saring dan Minum Teratur",
+          "description": "Saring air rebusan, minum setengah gelas pagi dan setengah gelas sore hari secara rutin."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+rebusan+daun+nangka+untuk,+kesehatan",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "pandan": {
     "name": "Pandan",
     "latin_name": "Pandanus amaryllifolius",
+    "kategori_id": "daun_herbal",
     "family": "Pandanaceae",
-    "is_herbal": true,
-    "description": "Daun pandan terkenal dengan aroma wangi yang khas, biasa digunakan sebagai pewangi makanan dan penurun asam urat alami.",
-    "benefits": [
-      "Menurunkan kadar asam urat",
-      "Meredakan gelisah dan insomnia",
-      "Penurun tekanan darah tinggi",
-      "Aromaterapi alami"
+    "description": "Daun pandan wangi tidak hanya berguna sebagai pewangi kuliner, tetapi juga mengandung tanin dan alkaloid yang terbukti ampuh meluruhkan kristal asam urat, menurunkan tensi, dan mengatasi insomnia.",
+    "tag": [
+      "Asam Urat",
+      "Insomnia",
+      "Hipertensi",
+      "Aromaterapi"
     ],
-    "usage": "Direbus bersama air dan diminum hangat-hangat sebagai teh pandan alami."
+    "benefit": [
+      {
+        "icon": "activity",
+        "name": "Menurunkan Kadar Asam Urat",
+        "description": "Membantu menghambat produksi asam urat berlebih dan melarutkan kristal asam urat pada persendian."
+      },
+      {
+        "icon": "moon",
+        "name": "Mengatasi Susah Tidur (Insomnia)",
+        "description": "Aroma khas alkaloid pada daun pandan memberikan efek sedatif ringan yang menenangkan sistem saraf."
+      },
+      {
+        "icon": "heart-pulse",
+        "name": "Menurunkan Tekanan Darah Tinggi",
+        "description": "Membantu menstabilkan denyut jantung dan memperlancar aliran darah perifer."
+      }
+    ],
+    "recommendation": {
+      "name": "Wedang Teh Daun Pandan Wangi",
+      "description": "Minuman seduhan herbal wangi menenangkan untuk meredakan nyeri sendi dan membuat tidur lebih lelap.",
+      "warning": "Hindari mencampur gula pasir berlebih agar efektivitas penurunan asam urat tidak berkurang.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Cuci dan Simpulkan Daun",
+          "description": "Siapkan 3-4 lembar daun pandan segar, cuci bersih lalu ikat simpul agar aroma atsirinya mudah larut."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus Bersama Air",
+          "description": "Rebus dengan 3 gelas air mendidih selama 10-15 menit hingga air berubah semburat kehijauan dan harum."
+        },
+        {
+          "step_number": 3,
+          "name": "Minum Hangat Sebelum Tidur",
+          "description": "Tuangkan ke dalam cangkir, tambahkan sedikit madu jika suka, dan nikmati hangat-hangat 1 jam menjelang tidur."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+rebusan+daun+pandan+untuk,+asam+urat",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "pepaya": {
     "name": "Pepaya",
     "latin_name": "Carica papaya",
+    "kategori_id": "daun_herbal",
     "family": "Caricaceae",
-    "is_herbal": true,
-    "description": "Meskipun rasanya pahit, daun pepaya kaya akan enzim papain yang sangat baik untuk pencernaan dan obat demam berdarah.",
-    "benefits": [
-      "Meningkatkan jumlah trombosit darah",
-      "Melancarkan pencernaan (enzim papain)",
-      "Meningkatkan nafsu makan",
-      "Anti-malaria dan anti-bakteri"
+    "description": "Meskipun bercita rasa pahit, daun pepaya adalah sumber enzim papain, flavonoid, dan vitamin yang terbukti sangat efektif menaikkan jumlah trombosit pada penderita DBD serta memperbaiki gangguan pencernaan.",
+    "tag": [
+      "Trombosit",
+      "DBD",
+      "Pencernaan",
+      "Nafsu Makan"
     ],
-    "usage": "Dijuice atau direbus lalu diminum airnya, atau diolah menjadi masakan jamu."
+    "benefit": [
+      {
+        "icon": "activity",
+        "name": "Menaikkan Trombosit Darah DBD",
+        "description": "Zat aktif pada daun pepaya menstimulasi ekspresi gen ALOX-12 untuk mempercepat pembentukan trombosit."
+      },
+      {
+        "icon": "smile",
+        "name": "Melancarkan Saluran Pencernaan",
+        "description": "Enzim papain membantu memecah protein kompleks di lambung serta meredakan perut begah dan kembung."
+      },
+      {
+        "icon": "sparkles",
+        "name": "Meningkatkan Nafsu Makan",
+        "description": "Kandungan alkaloid karpain merangsang sekresi asam lambung dan cairan empedu secara alami."
+      }
+    ],
+    "recommendation": {
+      "name": "Jus Ekstrak Daun Pepaya Segar",
+      "description": "Minuman obat herbal darurat yang sangat populer untuk penanganan suportif demam berdarah.",
+      "warning": "Wanita hamil tidak disarankan mengonsumsi perasan daun pepaya mentah dalam dosis besar.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Petik Daun Pepaya Muda",
+          "description": "Pilih 1-2 helai daun pepaya yang masih muda, buang tangkai tebalnya dan cuci hingga bersih."
+        },
+        {
+          "step_number": 2,
+          "name": "Haluskan dengan Sedikit Air",
+          "description": "Tumbuk halus atau haluskan memakai blender dengan menambahkan 50 ml air matang dingin."
+        },
+        {
+          "step_number": 3,
+          "name": "Peras dan Konsumsi",
+          "description": "Peras menggunakan kain saring bersih. Minum 1-2 sendok makan perasan 2-3 kali sehari selama masa demam berdarah."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=cara+membuat+jus+daun+pepaya,+untuk+dbd",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "seledri": {
     "name": "Seledri",
     "latin_name": "Apium graveolens",
+    "kategori_id": "daun_herbal",
     "family": "Apiaceae",
-    "is_herbal": true,
-    "description": "Seledri adalah daun herbal yang kaya akan apigenin, dikenal luas efektif untuk menurunkan hipertensi dan menjaga ginjal.",
-    "benefits": [
-      "Menurunkan tekanan darah tinggi (hipertensi)",
-      "Menjaga kesehatan ginjal",
-      "Menurunkan kadar kolesterol",
-      "Diuretik alami"
+    "description": "Seledri adalah daun herbal beraroma tajam yang kaya akan apigenin, phthalides, dan kalium, sangat terkenal di dunia medis dan herbal sebagai anti-hipertensi andal dan pembersih ginjal alami.",
+    "tag": [
+      "Hipertensi",
+      "Ginjal",
+      "Kolesterol",
+      "Diuretik"
     ],
-    "usage": "Dijuice murni, diseduh sebagai teh, atau dijadikan taburan masakan sehat."
+    "benefit": [
+      {
+        "icon": "heart-pulse",
+        "name": "Menurunkan Tekanan Darah (Anti-Hipertensi)",
+        "description": "Senyawa 3-n-butylphthalide merelaksasikan otot-otot halus pada dinding pembuluh arteri darah."
+      },
+      {
+        "icon": "droplet",
+        "name": "Membersihkan Ginjal (Diuretik Alami)",
+        "description": "Membantu meningkatkan volume urin untuk membilas kelebihan garam, kristal, dan racun dari ginjal."
+      },
+      {
+        "icon": "shield-check",
+        "name": "Menurunkan Kolesterol Darah",
+        "description": "Kandungan serat dan antioksidannya membantu menurunkan kadar kolesterol jahat (LDL) dalam sirkulasi."
+      }
+    ],
+    "recommendation": {
+      "name": "Jus Segar Daun Seledri Pagi Hari",
+      "description": "Jus detoks alami yang sangat populer untuk menjaga tekanan darah stabil dan memelihara ginjal.",
+      "warning": "Penderita tekanan darah rendah (hipotensi) sebaiknya berhati-hati dan tidak mengonsumsi secara berlebihan.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Cuci Seledri Segar",
+          "description": "Ambil 1 ikat kecil (sekitar 50 gram) seledri segar beserta tangkainya, cuci hingga bersih dari tanah."
+        },
+        {
+          "step_number": 2,
+          "name": "Blender Halus",
+          "description": "Blender seledri bersama 1 gelas air matang (dapat ditambahkan sedikit air perasan lemon untuk rasa lebih segar)."
+        },
+        {
+          "step_number": 3,
+          "name": "Minum Rutin di Pagi Hari",
+          "description": "Minum segera di pagi hari saat kondisi perut masih kosong secara berkala 2-3 kali seminggu."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+jus+seledri+untuk+darah,+tinggi",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "sirih": {
     "name": "Sirih",
     "latin_name": "Piper betle",
+    "kategori_id": "daun_herbal",
     "family": "Piperaceae",
-    "is_herbal": true,
-    "description": "Sirih adalah tanaman merambat yang daunnya telah digunakan dalam tradisi pengobatan Nusantara sebagai antiseptik kuat.",
-    "benefits": [
-      "Antiseptik dan anti-bakteri alami",
-      "Menjaga kesehatan mulut dan gigi",
-      "Menghentikan mimisan",
-      "Mengurangi gatal-gatal"
+    "description": "Daun sirih hijau adalah tanaman merambat legendaris Nusantara yang sarat minyak atsiri kavikol, kavibetol, dan tanin dengan daya antiseptik 5x lebih kuat dari fenol biasa, efektif untuk mengatasi infeksi kuman dan radang.",
+    "tag": [
+      "Antiseptik",
+      "Mimisan",
+      "Kesehatan Mulut",
+      "Gatal Kulit"
     ],
-    "usage": "Daun direbus untuk air kumur, atau digulung dan dimasukkan ke hidung saat mimisan."
+    "benefit": [
+      {
+        "icon": "shield",
+        "name": "Antiseptik & Antibakteri Kuat",
+        "description": "Membunuh bakteri patogen, jamur candida, dan kuman penyebab infeksi pada kulit dan mukosa."
+      },
+      {
+        "icon": "smile",
+        "name": "Menjaga Kesehatan Mulut & Gusi",
+        "description": "Mencegah pembentukan plak gigi, mengobati sariawan, serta menghentikan pendarahan gusi."
+      },
+      {
+        "icon": "droplet",
+        "name": "Menghentikan Pendarahan Mimisan",
+        "description": "Kandungan tannin mempercepat koagulasi darah pada pembuluh kapiler hidung yang pecah."
+      }
+    ],
+    "recommendation": {
+      "name": "Air Rebusan Daun Sirih Alami",
+      "description": "Larutan antiseptik serbaguna untuk kumur mulut, bilasan kulit gatal, atau kompres luka ringan.",
+      "warning": "Utamakan untuk penggunaan luar atau obat kumur; hindari meminum air rebusan sirih dalam volume berlebihan secara terus-menerus.",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Siapkan Daun Sirih Segar",
+          "description": "Petik 5-7 lembar daun sirih hijau yang bersih dan tidak berlubang, cuci pada air mengalir."
+        },
+        {
+          "step_number": 2,
+          "name": "Rebus Hingga Berwarna Keemasan",
+          "description": "Rebus dengan 2 gelas air sampai mendidih selama 10 menit hingga aroma tercium dan air berwarna kekuningan/cokelat muda."
+        },
+        {
+          "step_number": 3,
+          "name": "Gunakan Setelah Hangat Kuku",
+          "description": "Saring airnya dan tunggu hingga hangat kuku. Gunakan untuk berkumur mulut atau membilas bagian kulit yang gatal/iritasi."
+        }
+      ]
+    },
+    "youtube": "https://www.youtube.com/results?search_query=manfaat+air+rebusan+daun+sirih",
+    "image": "jahe.jpg",
+    "is_herbal": true
   },
   "bukan_herbal": {
     "name": "Bukan Tanaman Herbal",
     "latin_name": "-",
+    "kategori_id": "non_herbal",
     "family": "-",
     "is_herbal": false,
-    "description": "Sistem mendeteksi bahwa objek dalam foto bukan merupakan tanaman herbal yang terdaftar dalam database kami.",
-    "benefits": [],
-    "usage": "Pastikan Anda mengambil foto daun dengan fokus jelas dan pencahayaan yang cukup."
+    "description": "Objek dalam foto tidak teridentifikasi sebagai salah satu dari 10 tanaman herbal yang dikenali oleh sistem HerbalScan.",
+    "tag": [
+      "Non-Herbal",
+      "Objek Tidak Dikenal"
+    ],
+    "benefit": [],
+    "recommendation": {
+      "name": "Tips Pengambilan Foto Ulang",
+      "description": "Panduan agar model kecerdasan buatan dapat mengenali daun herbal dengan akurat.",
+      "warning": "Pastikan objek yang difoto adalah daun herbal yang terdaftar (seperti sirih, jambu biji, seledri, dll).",
+      "step": [
+        {
+          "step_number": 1,
+          "name": "Dekatkan Kamera ke Daun",
+          "description": "Posisikan kamera berjarak 10-20 cm dari permukaan daun sehingga bentuk dan tulang daun terlihat jelas."
+        },
+        {
+          "step_number": 2,
+          "name": "Pastikan Cahaya Cukup & Tidak Buram",
+          "description": "Hindari bayangan gelap berlebih atau pencahayaan yang terlalu silau agar warna daun natural."
+        },
+        {
+          "step_number": 3,
+          "name": "Fokuskan dan Foto Ulang",
+          "description": "Ketuk layar HP untuk mengunci fokus pada daun, lalu tekan tombol foto kembali."
+        }
+      ]
+    },
+    "youtube": "",
+    "image": "jahe.jpg"
   }
 }

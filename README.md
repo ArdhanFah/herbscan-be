@@ -106,6 +106,8 @@ Base URL: `http://localhost:8000`
 |---|---|---|
 | `GET` | `/` | Info API + daftar endpoint |
 | `GET` | `/health` | Liveness probe (`{"status": "ok"}`) |
+| `GET` | `/api/plants` | Katalog semua tanaman herbal (mendukung `?search=...`) |
+| `GET` | `/api/plants/{class_id}` | Detail 1 tanaman berdasarkan ID (misal `/api/plants/sirih`) |
 | `POST` | `/api/classify` | Upload gambar → hasil klasifikasi (JSON) |
 | `GET` | `/uploads/{filename}` | Mengambil file gambar hasil upload |
 | `GET` | `/docs` | Swagger UI (otomatis dari FastAPI) |

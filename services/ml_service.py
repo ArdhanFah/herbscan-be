@@ -315,14 +315,34 @@ def predict_leaf(image_path: str) -> Dict[str, Any]:
         if plant_info is None:
             plant_info = HERBAL_METADATA.get(clean_class_id, HERBAL_METADATA.get("bukan_herbal"))
 
+        plant_info = plant_info or {}
+        # Backward-compatible benefits list and usage string
+        benefits_list = plant_info.get("benefits")
+        if not benefits_list and "benefit" in plant_info:
+            benefits_list = [
+                b.get("name", "") if isinstance(b, dict) else str(b)
+                for b in plant_info.get("benefit", [])
+            ]
+
+        usage_str = plant_info.get("usage")
+        if not usage_str and "recommendation" in plant_info:
+            rec = plant_info.get("recommendation", {})
+            usage_str = rec.get("description", "") if isinstance(rec, dict) else str(rec)
+
         return {
-            "name": plant_info["name"],
-            "latin_name": plant_info["latin_name"],
-            "family": plant_info["family"],
-            "is_herbal": plant_info["is_herbal"],
-            "description": plant_info["description"],
-            "benefits": plant_info["benefits"],
-            "usage": plant_info["usage"],
+            "name": plant_info.get("name", ""),
+            "latin_name": plant_info.get("latin_name", ""),
+            "family": plant_info.get("family", ""),
+            "is_herbal": plant_info.get("is_herbal", clean_class_id != "bukan_herbal"),
+            "kategori_id": plant_info.get("kategori_id", "daun_herbal"),
+            "description": plant_info.get("description", ""),
+            "tag": plant_info.get("tag", []),
+            "benefit": plant_info.get("benefit", []),
+            "recommendation": plant_info.get("recommendation", {}),
+            "youtube": plant_info.get("youtube", ""),
+            "image": plant_info.get("image", ""),
+            "benefits": benefits_list or [],
+            "usage": usage_str or "",
             "confidence": round(confidence, 4),
             "confidence_percent": int(confidence * 100),
             "confidence_level": confidence_level,

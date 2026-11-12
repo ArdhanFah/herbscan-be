@@ -1,0 +1,10 @@
+{
+  "temperature": 0.28940969705581665,
+  "method": "post-hoc temperature scaling",
+  "confidence_usage": "probs = softmax(logits / temperature)",
+  "ece_before": 0.052460557005473175,
+  "ece_after": 0.006383567814061339,
+  "fitted_on": "validation split",
+  "num_classes": 11,
+  "input_size": 224
+}

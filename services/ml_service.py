@@ -13,12 +13,15 @@ METADATA_PATH = os.path.join(BASE_DIR, "data", "herbal_metadata.json")
 MODEL_PT_PATH = os.path.join(BASE_DIR, "models", "model_herbalscan.pt")
 MODEL_JIT_PATH = os.path.join(BASE_DIR, "models", "model_herbalscan_jit.pt")
 CLASS_NAMES_JSON = os.path.join(BASE_DIR, "models", "class_names.json")
+CALIBRATION_PATH = os.path.join(BASE_DIR, "models", "calibration.json")
 
 # Load metadata
 with open(METADATA_PATH, "r", encoding="utf-8") as f:
     HERBAL_METADATA: Dict[str, Any] = json.load(f)
 
 from services.firestore_service import get_plant_from_firestore, save_scan_history
+from services.model_utils import ResizeWithPadding, load_torch_model
+from config import Config
 
 # Load class names (falling back to default classes if not generated yet)
 if os.path.exists(CLASS_NAMES_JSON):
@@ -33,33 +36,50 @@ else:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Preprocessing Transforms
+# Temperature Scaling (post-hoc calibration)
 # ─────────────────────────────────────────────────────────────────────────────
 
-class ResizeWithPadding:
+def load_temperature() -> float:
     """
-    Resizes image maintaining aspect ratio and pads to target_size.
-    Identical to training pipeline transform.
+    Resolves the softmax temperature used for calibrated confidence.
+
+    Priority: MODEL_TEMPERATURE env var -> models/calibration.json -> 1.0 (uncalibrated).
+    Only temperatures > 0 are accepted; anything else falls back to 1.0.
     """
+    raw = os.environ.get("MODEL_TEMPERATURE")
+    source = "env MODEL_TEMPERATURE"
 
-    def __init__(self, target_size: int = 224, fill_color: Tuple[int, int, int] = (255, 255, 255)):
-        self.target_size = target_size
-        self.fill_color = fill_color
+    if raw is None and os.path.exists(CALIBRATION_PATH):
+        try:
+            with open(CALIBRATION_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            raw = data.get("temperature")
+            source = CALIBRATION_PATH
+        except Exception as e:
+            print(f"[ML Service] Failed reading calibration file ({e}), using T=1.0.")
 
-    def __call__(self, img: Image.Image) -> Image.Image:
-        w, h = img.size
-        scale = self.target_size / max(w, h)
-        new_w, new_h = int(w * scale), int(h * scale)
-        img = img.resize((new_w, new_h), Image.LANCZOS)
+    if raw is None:
+        return 1.0
 
-        import torchvision.transforms.functional as TF
+    try:
+        temperature = float(raw)
+    except (TypeError, ValueError):
+        print(f"[ML Service] Invalid temperature '{raw}', using T=1.0.")
+        return 1.0
 
-        pad_left = (self.target_size - new_w) // 2
-        pad_top = (self.target_size - new_h) // 2
-        pad_right = self.target_size - new_w - pad_left
-        pad_bottom = self.target_size - new_h - pad_top
+    if temperature <= 0:
+        print(f"[ML Service] Temperature must be > 0 (got {temperature}), using T=1.0.")
+        return 1.0
 
-        return TF.pad(img, [pad_left, pad_top, pad_right, pad_bottom], fill=self.fill_color)
+    print(f"[ML Service] Temperature scaling active: T={temperature} (from {source})")
+    return temperature
+
+
+TEMPERATURE: float = load_temperature()
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Preprocessing Transforms
+# ─────────────────────────────────────────────────────────────────────────────
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -90,7 +110,12 @@ def _get_rembg_session():
 def remove_background(img: Image.Image) -> Image.Image:
     """
     Removes image background using rembg (u2netp) and composites onto a white canvas.
+    Disabled when Config.USE_BACKGROUND_REMOVAL is false (USE_BACKGROUND_REMOVAL=0).
     """
+    if not Config.USE_BACKGROUND_REMOVAL:
+        print("[ML Service] Background removal disabled (USE_BACKGROUND_REMOVAL=0), using raw image.")
+        return img
+
     session = _get_rembg_session()
     if session is not None:
         try:
@@ -116,51 +141,6 @@ _ML_MODEL_BUNDLE: Optional[Tuple[Any, Any, Any]] = None
 _MODEL_LOAD_ATTEMPTED: bool = False
 
 
-def _build_mobilenet_model(state_dict: Dict[str, Any], num_classes: int) -> Any:
-    """Builds MobileNetV3 (Small or Large) matching saved state_dict architecture."""
-    import torch.nn as nn
-    from torchvision import models
-
-    in_features = 576
-    if "classifier.0.weight" in state_dict:
-        in_features = state_dict["classifier.0.weight"].shape[1]
-
-    try:
-        if in_features == 960:
-            model = models.mobilenet_v3_large(weights=None)
-            print("[ML Service] Auto-detected MobileNetV3-Large architecture (960 features) ✅")
-        else:
-            model = models.mobilenet_v3_small(weights=None)
-            print(f"[ML Service] Auto-detected MobileNetV3-Small architecture ({in_features} features) ✅")
-    except TypeError:
-        if in_features == 960:
-            model = models.mobilenet_v3_large(pretrained=False)
-        else:
-            model = models.mobilenet_v3_small(pretrained=False)
-
-    classifier_keys = [k for k in state_dict.keys() if k.startswith("classifier.")]
-    max_layer_idx = max((int(k.split(".")[1]) for k in classifier_keys if k.split(".")[1].isdigit()), default=0)
-
-    if max_layer_idx >= 6:
-        hidden_1 = state_dict["classifier.0.weight"].shape[0]
-        hidden_2 = state_dict["classifier.3.weight"].shape[0]
-        model.classifier = nn.Sequential(
-            nn.Linear(in_features, hidden_1),
-            nn.Hardswish(inplace=True),
-            nn.Dropout(p=0.3),
-            nn.Linear(hidden_1, hidden_2),
-            nn.Hardswish(inplace=True),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_2, num_classes),
-        )
-    else:
-        num_ftrs = model.classifier[3].in_features
-        model.classifier[3] = nn.Linear(num_ftrs, num_classes)
-
-    model.load_state_dict(state_dict)
-    return model
-
-
 def load_ml_model() -> Optional[Tuple[Any, Any, Any]]:
     """Loads PyTorch MobileNetV3 or TorchScript JIT model into memory."""
     global _ML_MODEL_BUNDLE, _MODEL_LOAD_ATTEMPTED
@@ -180,40 +160,21 @@ def load_ml_model() -> Optional[Tuple[Any, Any, Any]]:
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     ])
 
-    # 1. Try PyTorch state_dict (.pt)
-    if os.path.exists(MODEL_PT_PATH):
-        try:
-            loaded = torch.load(MODEL_PT_PATH, map_location=device, weights_only=False)
-            if isinstance(loaded, dict):
-                num_classes = len(CLASS_NAMES)
-                for key in ["classifier.6.weight", "classifier.3.weight", "fc.weight"]:
-                    if key in loaded:
-                        num_classes = loaded[key].shape[0]
-                        break
-                model = _build_mobilenet_model(loaded, num_classes)
-            else:
-                model = loaded
+    try:
+        model, source = load_torch_model(
+            pt_path=MODEL_PT_PATH,
+            jit_path=MODEL_JIT_PATH,
+            device=device,
+            default_num_classes=len(CLASS_NAMES),
+        )
+    except Exception as e:
+        print(f"[ML Service ERROR] Failed loading model: {e}")
+        print("[ML Service INFO] No valid PyTorch model found in models/.")
+        return None
 
-            model.eval()
-            print(f"[ML Service SUCCESS] Loaded PyTorch model ({MODEL_PT_PATH}).")
-            _ML_MODEL_BUNDLE = (model, transform, device)
-            return _ML_MODEL_BUNDLE
-        except Exception as e:
-            print(f"[ML Service ERROR] Failed loading PyTorch model: {e}")
-
-    # 2. Try TorchScript JIT
-    if os.path.exists(MODEL_JIT_PATH):
-        try:
-            model = torch.jit.load(MODEL_JIT_PATH, map_location=device)
-            model.eval()
-            print(f"[ML Service SUCCESS] Loaded TorchScript JIT model ({MODEL_JIT_PATH}).")
-            _ML_MODEL_BUNDLE = (model, transform, device)
-            return _ML_MODEL_BUNDLE
-        except Exception as e:
-            print(f"[ML Service ERROR] Failed loading JIT model: {e}")
-
-    print("[ML Service INFO] No valid PyTorch model found in models/.")
-    return None
+    _ML_MODEL_BUNDLE = (model, transform, device)
+    print(f"[ML Service SUCCESS] Loaded model ({source}).")
+    return _ML_MODEL_BUNDLE
 
 
 def get_ml_model_bundle() -> Optional[Tuple[Any, Any, Any]]:
@@ -232,8 +193,19 @@ load_ml_model()
 # Inference & Prediction Logic
 # ─────────────────────────────────────────────────────────────────────────────
 
-def predict_with_tta(model: Any, img: Image.Image, base_transform: Any, device: Any) -> Any:
-    """Runs Test-Time Augmentation (4 lightweight transforms) and averages probabilities."""
+def run_tta(
+    model: Any,
+    img: Image.Image,
+    base_transform: Any,
+    device: Any,
+) -> Tuple[Any, Any]:
+    """
+    Runs Test-Time Augmentation (4 lightweight views) and returns (raw_logits, mean_logits).
+
+    raw_logits has shape (n_views, n_classes) and is kept uncalibrated so the OOD guard
+    can measure entropy/energy on the true model distribution. Calibration (T < 1)
+    sharpens the distribution and would make out-of-distribution images look confident.
+    """
     import torch
 
     augmented_tensors = [
@@ -246,17 +218,133 @@ def predict_with_tta(model: Any, img: Image.Image, base_transform: Any, device: 
     batch = torch.stack(augmented_tensors).to(device)
 
     with torch.no_grad():
-        outputs = model(batch)
-        all_probs = torch.nn.functional.softmax(outputs, dim=1)
-        avg_probs = all_probs.mean(dim=0)
+        raw_logits = model(batch)
 
-    return avg_probs
+    return raw_logits, raw_logits.mean(dim=0)
+
+
+def calibrate_probs(mean_logits: Any, temperature: Optional[float] = None) -> Any:
+    """Applies temperature scaling to mean logits, then softmax."""
+    import torch
+
+    if temperature is None:
+        temperature = TEMPERATURE
+    if temperature is None or temperature <= 0:
+        temperature = 1.0
+
+    return torch.nn.functional.softmax(mean_logits / temperature, dim=0)
+
+
+def predict_with_tta(
+    model: Any,
+    img: Image.Image,
+    base_transform: Any,
+    device: Any,
+    temperature: Optional[float] = None,
+) -> Any:
+    """Backwards-compatible wrapper returning calibrated, TTA-averaged probabilities."""
+    _, mean_logits = run_tta(model, img, base_transform, device)
+    return calibrate_probs(mean_logits, temperature)
+
+
+def ood_diagnostics(mean_logits: Any) -> Dict[str, float]:
+    """
+    Computes distribution-shift indicators from UNCALIBRATED mean logits.
+
+    entropy: Shannon entropy (nats) of softmax(logits). In-distribution herbal images
+             measured <= 1.16; leaves_* negatives 1.57-1.98; charts ~2.10.
+    energy:  negative log-sum-exp of logits, i.e. -logsumexp(logits).
+             In-distribution herbal images measured <= -3.40 (down to -5.69);
+             charts ~-2.66. A LESS negative value means more out-of-distribution.
+    """
+    import torch
+
+    probs = torch.nn.functional.softmax(mean_logits, dim=0)
+    entropy = float(-(probs * torch.log(probs + 1e-12)).sum().item())
+    energy = float(-torch.logsumexp(mean_logits, dim=0).item())
+
+    return {"entropy": entropy, "energy": energy}
+
+
+def _empty_metadata(name: str) -> Dict[str, Any]:
+    return {
+        "name": name,
+        "latin_name": "",
+        "family": "",
+        "description": "",
+        "tag": [],
+        "benefit": [],
+        "recommendation": {},
+        "youtube": "",
+        "image": "",
+    }
+
+
+def _build_response(
+    *,
+    metadata: Dict[str, Any],
+    class_id: str,
+    category: str,
+    is_herbal: bool,
+    confidence: float,
+    confidence_level: str,
+    extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Assembles the API payload shared by accepted and rejected results."""
+    benefits_list = metadata.get("benefits")
+    if not benefits_list and "benefit" in metadata:
+        benefits_list = [
+            b.get("name", "") if isinstance(b, dict) else str(b)
+            for b in metadata.get("benefit", [])
+        ]
+
+    usage_str = metadata.get("usage")
+    if not usage_str and "recommendation" in metadata:
+        rec = metadata.get("recommendation", {})
+        usage_str = rec.get("description", "") if isinstance(rec, dict) else str(rec)
+
+    response = {
+        "name": metadata.get("name", ""),
+        "latin_name": metadata.get("latin_name", ""),
+        "family": metadata.get("family", ""),
+        "is_herbal": is_herbal,
+        "category": category,
+        "kategori_id": metadata.get("kategori_id", category),
+        "description": metadata.get("description", ""),
+        "tag": metadata.get("tag", []),
+        "benefit": metadata.get("benefit", []),
+        "recommendation": metadata.get("recommendation", {}),
+        "youtube": metadata.get("youtube", ""),
+        "image": metadata.get("image", ""),
+        "benefits": benefits_list or [],
+        "usage": usage_str or "",
+        "confidence": round(confidence, 4),
+        "confidence_percent": int(confidence * 100),
+        "confidence_level": confidence_level,
+        "class_id": class_id,
+        "is_real_model": True,
+        "temperature": round(TEMPERATURE, 4),
+        "ood_rejected": False,
+        "ood_reasons": [],
+        "reject_reason": None,
+        "gate_score": None,
+        "gate_threshold": None,
+    }
+    if extra:
+        response.update(extra)
+    return response
 
 
 def predict_leaf(image_path: str) -> Dict[str, Any]:
     """
     Main entrypoint for leaf classification.
-    Runs background removal -> TTA inference -> confidence scoring -> metadata lookup.
+
+    Pipeline:
+        1. Leaf gate (model B) on the RAW image -> reject when it is not a leaf at all.
+        2. Background removal (rembg) -> white canvas.
+        3. Herbal model (model A) with 4-view TTA + temperature scaling.
+        4. OOD guard on RAW logits -> reject when entropy/energy are out of range.
+        5. Metadata lookup and response assembly.
     """
     bundle = get_ml_model_bundle()
     if bundle is None:
@@ -270,13 +358,48 @@ def predict_leaf(image_path: str) -> Dict[str, Any]:
     try:
         import torch
 
-        img = Image.open(image_path).convert('RGB')
+        img = Image.open(image_path).convert("RGB")
 
-        # Step 1: Remove background
+        # ── Step 1: leaf gate on the RAW image ──────────────────────────────
+        gate_info = None
+        if Config.GATE_ENABLED:
+            from services import gate_service
+
+            gate_info = gate_service.predict_leaf_probability(img)
+            if gate_info is not None and gate_info["p_leaf"] < gate_info["threshold"]:
+                p_leaf = gate_info["p_leaf"]
+                print(
+                    f"[ML Service] Gate rejected image (p_leaf={p_leaf:.3f} < "
+                    f"{gate_info['threshold']:.2f})."
+                )
+                metadata = _empty_metadata("Bukan Daun")
+                return _build_response(
+                    metadata=metadata,
+                    class_id="bukan_daun",
+                    category="bukan_daun",
+                    is_herbal=False,
+                    # Gate confidence is not plant-classification accuracy. A
+                    # rejected object must not be shown as a high-confidence
+                    # herbal prediction by the client.
+                    confidence=0.0,
+                    confidence_level="low",
+                    extra={
+                        "description": "Objek pada gambar tidak terdeteksi sebagai daun.",
+                        "reject_reason": "gate",
+                        "gate_score": round(p_leaf, 4),
+                        "gate_threshold": gate_info["threshold"],
+                        "gate_rejection_confidence": round(1.0 - p_leaf, 4),
+                        "confidence_available": False,
+                        "confidence_display": "-",
+                        "confidence_percent": None,
+                    },
+                )
+
+        # ── Step 2: background removal, then model A ────────────────────────
         img = remove_background(img)
 
-        # Step 2: TTA Inference
-        probabilities = predict_with_tta(model, img, transform, device)
+        raw_logits, mean_logits = run_tta(model, img, transform, device)
+        probabilities = calibrate_probs(mean_logits)
 
         top_probs, top_indices = torch.topk(probabilities, k=min(3, probabilities.size(0)))
         confidence = top_probs[0].item()
@@ -290,6 +413,52 @@ def predict_leaf(image_path: str) -> Dict[str, Any]:
             predicted_class = "bukan_herbal"
 
         clean_class_id = predicted_class.strip().lower().replace(" ", "_")
+
+        # ── Step 3: OOD guard on uncalibrated logits ────────────────────────
+        diagnostics = ood_diagnostics(mean_logits)
+        ood_reasons: List[str] = []
+
+        if Config.OOD_CHECK_ENABLED:
+            if diagnostics["entropy"] > Config.OOD_ENTROPY_THRESHOLD:
+                ood_reasons.append("high_entropy")
+            if diagnostics["energy"] > Config.OOD_ENERGY_THRESHOLD:
+                ood_reasons.append("high_energy")
+
+        gate_extra = {
+            "gate_score": round(gate_info["p_leaf"], 4) if gate_info else None,
+            "gate_threshold": gate_info["threshold"] if gate_info else None,
+        }
+
+        if ood_reasons:
+            print(
+                f"[ML Service] OOD rejected ({', '.join(ood_reasons)}): "
+                f"entropy={diagnostics['entropy']:.3f} energy={diagnostics['energy']:.3f} "
+                f"candidate={clean_class_id}"
+            )
+            metadata = _empty_metadata("Tidak Dikenali")
+            extra = {
+                "description": "Gambar tidak cukup mirip dengan daun herbal yang dikenali.",
+                "reject_reason": "ood",
+                "ood_rejected": True,
+                "ood_reasons": ood_reasons,
+                "candidate_class_id": clean_class_id,
+                "candidate_confidence": round(confidence, 4),
+                "entropy": round(diagnostics["entropy"], 4),
+                "energy": round(diagnostics["energy"], 4),
+                "confidence_available": False,
+                "confidence_display": "-",
+                "confidence_percent": None,
+            }
+            extra.update(gate_extra)
+            return _build_response(
+                metadata=metadata,
+                class_id="tidak_dikenali",
+                category="tidak_dikenali",
+                is_herbal=False,
+                confidence=0.0,
+                confidence_level="low",
+                extra=extra,
+            )
 
         # Confidence thresholds
         confidence_level = "high"
@@ -316,39 +485,29 @@ def predict_leaf(image_path: str) -> Dict[str, Any]:
             plant_info = HERBAL_METADATA.get(clean_class_id, HERBAL_METADATA.get("bukan_herbal"))
 
         plant_info = plant_info or {}
-        # Backward-compatible benefits list and usage string
-        benefits_list = plant_info.get("benefits")
-        if not benefits_list and "benefit" in plant_info:
-            benefits_list = [
-                b.get("name", "") if isinstance(b, dict) else str(b)
-                for b in plant_info.get("benefit", [])
-            ]
 
-        usage_str = plant_info.get("usage")
-        if not usage_str and "recommendation" in plant_info:
-            rec = plant_info.get("recommendation", {})
-            usage_str = rec.get("description", "") if isinstance(rec, dict) else str(rec)
+        if clean_class_id == "bukan_herbal":
+            category = "daun_non_herbal"
+            is_herbal = False
+        else:
+            category = "daun_herbal"
+            is_herbal = bool(plant_info.get("is_herbal", True))
 
-        return {
-            "name": plant_info.get("name", ""),
-            "latin_name": plant_info.get("latin_name", ""),
-            "family": plant_info.get("family", ""),
-            "is_herbal": plant_info.get("is_herbal", clean_class_id != "bukan_herbal"),
-            "kategori_id": plant_info.get("kategori_id", "daun_herbal"),
-            "description": plant_info.get("description", ""),
-            "tag": plant_info.get("tag", []),
-            "benefit": plant_info.get("benefit", []),
-            "recommendation": plant_info.get("recommendation", {}),
-            "youtube": plant_info.get("youtube", ""),
-            "image": plant_info.get("image", ""),
-            "benefits": benefits_list or [],
-            "usage": usage_str or "",
-            "confidence": round(confidence, 4),
-            "confidence_percent": int(confidence * 100),
-            "confidence_level": confidence_level,
-            "class_id": clean_class_id,
-            "is_real_model": True,
+        extra = {
+            "entropy": round(diagnostics["entropy"], 4),
+            "energy": round(diagnostics["energy"], 4),
         }
+        extra.update(gate_extra)
+
+        return _build_response(
+            metadata=plant_info,
+            class_id=clean_class_id,
+            category=category,
+            is_herbal=is_herbal,
+            confidence=confidence,
+            confidence_level=confidence_level,
+            extra=extra,
+        )
     except Exception as e:
         print(f"[ML Service] Error predicting leaf: {e}")
         from services.mock_classifier import classify_leaf

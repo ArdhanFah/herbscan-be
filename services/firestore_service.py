@@ -152,6 +152,8 @@ def save_scan_history(user_id: str, scan_data: Dict[str, Any]) -> Optional[str]:
             "confidence_level": scan_data.get("confidence_level"),
             "image_url": scan_data.get("image_url", ""),
             "is_herbal": scan_data.get("is_herbal", False),
+            "category": scan_data.get("category"),
+            "reject_reason": scan_data.get("reject_reason"),
             "created_at": firestore.SERVER_TIMESTAMP,
         }
 

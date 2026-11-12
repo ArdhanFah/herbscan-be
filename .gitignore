@@ -22,6 +22,8 @@ serviceAccountKey.json
 # Datasets & Heavy ML Model Weights
 # ──────────────────────────────────────────────────
 bukan_herbal_dataset/
+training/scraped_dataset/
+training/gate_dataset.zip
 *.zip
 *.tar.gz
 *.tgz
@@ -32,6 +34,7 @@ models/*.onnx
 models/*.h5
 models/*.tflite
 models/*.bin
+models/gate/*.pt
 
 # Uploaded Files
 uploads/*
@@ -42,6 +45,7 @@ uploads/*
 # ──────────────────────────────────────────────────
 test.py
 services/yolo_service.py
+*.bak
 
 # ──────────────────────────────────────────────────
 # Python Cache, Environment & Logs

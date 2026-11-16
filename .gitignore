@@ -24,6 +24,10 @@ serviceAccountKey.json
 bukan_herbal_dataset/
 training/scraped_dataset/
 training/gate_dataset.zip
+training/scrape_herbal_dataset.py
+training/requirements-scraping.txt
+training/download_bukan_herbal.py
+training/prepare_bukan_herbal.py
 *.zip
 *.tar.gz
 *.tgz

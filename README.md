@@ -30,15 +30,21 @@ HerbalScan2/
 ├── data/
 │   └── herbal_metadata.json    # Katalog tanaman (fallback offline)
 ├── models/
-│   ├── model_herbalscan.pt     # Bobot PyTorch (MobileNetV3)
+│   ├── model_herbalscan.pt     # Bobot PyTorch (MobileNetV3-Large, 11 kelas)
 │   ├── model_herbalscan_jit.pt # Bobot TorchScript (fallback)
-│   └── class_names.json        # Urutan label kelas
+│   ├── class_names.json        # Urutan label kelas
+│   ├── calibration.json        # Temperature scaling
+│   ├── gate_leaf.pt            # (opsional) Bobot leaf gate (MobileNetV3-Small, 2 kelas)
+│   └── gate_config.json        # (opsional) Konfigurasi + threshold gate
 ├── services/
-│   ├── ml_service.py           # Preprocessing + inferensi + TTA
+│   ├── ml_service.py           # Preprocessing + inferensi + TTA + OOD guard
+│   ├── gate_service.py         # Leaf gate (model B) + fallback bila belum ada
+│   ├── model_utils.py          # Helper load/build MobileNetV3 (dipakai 2 model)
 │   ├── firestore_service.py    # Integrasi Firestore
 │   └── mock_classifier.py      # Fallback bila model gagal dimuat
 ├── training/                   # Script & notebook training (Colab)
-│   ├── train_colab.ipynb       # Notebook training MobileNetV3-Large
+│   ├── train_colab.ipynb       # Notebook training model 11 kelas
+│   ├── train_gate_colab.ipynb  # Notebook training leaf gate (2 kelas)
 │   ├── prepare_bukan_herbal.py # Generate dataset "bukan_herbal" sintetis
 │   └── download_bukan_herbal.py# Download foto non-herbal (Kaggle)
 ├── seed_firestore.py           # Upload katalog ke Firestore
@@ -91,6 +97,15 @@ Image memakai base CUDA sehingga otomatis memakai GPU bila tersedia, dan tetap j
 | `CORS_ORIGINS` | `*` | Daftar origin dipisah koma, atau `*` untuk semua |
 | `PUBLIC_BASE_URL` | *(kosong)* | Base URL absolut untuk `image_url` (mis. `https://api.example.com`) |
 | `FIREBASE_CREDENTIALS` | `./serviceAccountKey.json` | Path kredensial Firebase Admin |
+| `USE_BACKGROUND_REMOVAL` | `true` | `false`/`0` untuk mematikan rembg (gambar mentah langsung ke model) |
+| `MODEL_TEMPERATURE` | dari `models/calibration.json` | Override temperature scaling. `1.0` = confidence belum terkalibrasi |
+| `GATE_ENABLED` | `true` | Aktifkan leaf gate (model B) sebelum model 11 kelas |
+| `GATE_MODEL_PATH` | `./models/gate_leaf.pt` | Path model gate 2 kelas. Jika tidak ada, gate dilewati (pipeline tetap jalan) |
+| `GATE_CONFIG_PATH` | `./models/gate_config.json` | Konfigurasi gate (nama kelas, `leaf_index`, threshold) |
+| `GATE_THRESHOLD` | dari `gate_config.json` (fallback `0.5`) | Batas `p_leaf`; di bawah ini gambar dianggap **bukan daun** |
+| `OOD_CHECK_ENABLED` | `true` | Aktifkan guard out-of-distribution pada logits mentah model 11 kelas |
+| `OOD_ENTROPY_THRESHOLD` | `1.5` | Entropy di atas ini → `tidak_dikenali` (herbal terukur ≤ 0.87) |
+| `OOD_ENERGY_THRESHOLD` | `-3.0` | Energy (`-logsumexp`) di atas ini → `tidak_dikenali` (herbal terukur ≤ -3.84) |
 | `PORT` | `8000` | Port server (dipakai Dockerfile) |
 | `WEB_CONCURRENCY` | `1` | Jumlah worker uvicorn (Dockerfile) |
 
@@ -145,7 +160,13 @@ curl -X POST http://localhost:8000/api/classify \
   "confidence_percent": 75,
   "confidence_level": "high",
   "class_id": "sirih",
+  "category": "daun_herbal",
   "is_real_model": true,
+  "ood_rejected": false,
+  "reject_reason": null,
+  "gate_score": 0.9987,
+  "entropy": 0.4043,
+  "energy": -4.4205,
   "image_url": "http://localhost:8000/uploads/e9cf6bfee81a4d469206eea94cebcafa.jpg",
   "scan_id": "AbCdEf123456"
 }
@@ -154,6 +175,35 @@ curl -X POST http://localhost:8000/api/classify \
 `confidence_level`: `high` (≥ 0.40), `medium` (< 0.40), `low` (< 0.20).
 
 `scan_id` hanya ada bila Firestore aktif.
+
+### Routing dua model
+
+Pipeline klasifikasi menjalankan dua model secara berurutan:
+
+```
+gambar raw ──> [Gate / model B: daun vs bukan daun]  ──> bukan daun? STOP
+                        │ ya (daun)
+                        v
+              [rembg + model A: 11 kelas]  ──> entropy/energy OOD? STOP
+                        │ lolos
+                        v
+                    hasil normal
+```
+
+Field respons yang terkait:
+
+| Field | Nilai | Keterangan |
+|---|---|---|
+| `category` | `daun_herbal` / `daun_non_herbal` / `bukan_daun` / `tidak_dikenali` | Kategori hasil |
+| `reject_reason` | `gate` / `ood` / `null` | `gate` = bukan daun; `ood` = daun tapi tidak dikenali |
+| `gate_score` | `0.0–1.0` | `p_leaf` dari model B (`null` jika gate tidak aktif) |
+| `entropy`, `energy` | float | Diagnostik OOD dari logits mentah |
+
+Catatan:
+- Model B menerima **gambar raw** (bukan hasil rembg) karena latar gambar chart/screenshot
+  menyimpan sinyal penting. Model A tetap menerima hasil rembg.
+- Jika `models/gate_leaf.pt` belum ada, gate otomatis dilewati dan respons tetap seperti semula.
+- Model gate dilatih lewat `training/train_gate_colab.ipynb` (terpisah dari notebook model 11 kelas).
 
 **Error response:**
 

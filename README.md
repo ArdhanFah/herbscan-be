@@ -48,7 +48,9 @@ HerbalScan2/
 │   ├── prepare_bukan_herbal.py # Generate dataset "bukan_herbal" sintetis
 │   └── download_bukan_herbal.py# Download foto non-herbal (Kaggle)
 ├── seed_firestore.py           # Upload katalog ke Firestore
-└── uploads/                    # File gambar hasil upload
+├── static/
+│   └── plants/                 # Gambar statis katalog tanaman (ikut di-commit ke Git)
+└── uploads/                    # File gambar hasil upload user (di-ignore Git)
 ```
 
 ---
@@ -132,6 +134,7 @@ Base URL: `http://localhost:8000`
 | `GET` | `/health` | Liveness probe (`{"status": "ok"}`) |
 | `GET` | `/api/plants` | Katalog semua tanaman herbal (mendukung `?search=...`) |
 | `GET` | `/api/plants/{class_id}` | Detail 1 tanaman berdasarkan ID (misal `/api/plants/sirih`) |
+| `GET` | `/static/plants/{filename}` | Mengambil gambar statis katalog tanaman (misal `/static/plants/jahe.jpg`) |
 | `POST` | `/api/classify` | Upload gambar → hasil klasifikasi (JSON), rate limit `10/menit` per IP |
 | `GET` | `/uploads/{filename}` | Mengambil file gambar hasil upload |
 | `GET` | `/docs` | Swagger UI (otomatis dari FastAPI) |

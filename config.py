@@ -7,6 +7,10 @@ class Config:
         "UPLOAD_FOLDER",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"),
     )
+    PLANT_IMAGES_FOLDER = os.environ.get(
+        "PLANT_IMAGES_FOLDER",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "plants"),
+    )
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 16 * 1024 * 1024))  # 16 MB
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 

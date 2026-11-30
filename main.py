@@ -23,10 +23,12 @@ logger = logging.getLogger("herbalscan")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = Config.UPLOAD_FOLDER
+PLANT_IMAGES_FOLDER = Config.PLANT_IMAGES_FOLDER
 MAX_CONTENT_LENGTH = Config.MAX_CONTENT_LENGTH
 ALLOWED_EXTENSIONS = Config.ALLOWED_EXTENSIONS
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(PLANT_IMAGES_FOLDER, exist_ok=True)
 
 app = FastAPI(title="HerbalScan API", version="2.0.0")
 
@@ -113,6 +115,25 @@ def build_image_url(request: Request, filename: str) -> str:
     return str(request.url_for("uploaded_file", filename=filename))
 
 
+def build_plant_image_url(request: Request, image_value: Optional[str]) -> str:
+    """Absolute public URL for a static plant catalog image (respects PUBLIC_BASE_URL if set)."""
+    if not image_value:
+        return ""
+    if image_value.startswith(("http://", "https://")):
+        return image_value
+    filename = os.path.basename(image_value)
+    if Config.PUBLIC_BASE_URL:
+        return f"{Config.PUBLIC_BASE_URL.rstrip('/')}/static/plants/{filename}"
+    return str(request.url_for("plant_image_file", filename=filename))
+
+
+def attach_plant_image_url(request: Request, plant: dict) -> dict:
+    """Return a copy of plant metadata enriched with a public image_url."""
+    item = dict(plant)
+    item["image_url"] = build_plant_image_url(request, item.get("image"))
+    return item
+
+
 # ──────────────────────────────────────
 # API Info & Health
 # ──────────────────────────────────────
@@ -128,6 +149,7 @@ def root():
             "health": "GET /health",
             "plants": "GET /api/plants",
             "plant_detail": "GET /api/plants/{class_id}",
+            "plant_image": "GET /static/plants/{filename}",
             "classify": "POST /api/classify",
             "uploaded_file": "GET /uploads/{filename}",
         },
@@ -145,7 +167,7 @@ def health():
 # ──────────────────────────────────────
 
 @app.get("/api/plants")
-def api_get_plants(search: Optional[str] = None):
+def api_get_plants(request: Request, search: Optional[str] = None):
     """
     Get list of all herbal plants.
     Supports optional case-insensitive search by name, latin_name, class_id, or benefits.
@@ -177,11 +199,12 @@ def api_get_plants(search: Optional[str] = None):
             return False
 
         plants = [p for p in plants if match_plant(p)]
-    return JSONResponse({"total": len(plants), "data": plants})
+    enriched_plants = [attach_plant_image_url(request, p) for p in plants]
+    return JSONResponse({"total": len(enriched_plants), "data": enriched_plants})
 
 
 @app.get("/api/plants/{class_id}")
-def api_get_plant_detail(class_id: str):
+def api_get_plant_detail(request: Request, class_id: str):
     """
     Get detailed information for a single herbal plant by its class_id.
     """
@@ -192,7 +215,7 @@ def api_get_plant_detail(class_id: str):
             {"error": f"Tanaman dengan ID '{class_id}' tidak ditemukan."},
             status_code=404,
         )
-    return JSONResponse(plant)
+    return JSONResponse(attach_plant_image_url(request, plant))
 
 
 # ──────────────────────────────────────
@@ -247,10 +270,21 @@ def api_classify(
     return JSONResponse(result)
 
 
+@app.get("/static/plants/{filename}")
+def plant_image_file(filename: str):
+    """Serve public static catalog plant images."""
+    safe_name = os.path.basename(filename)
+    filepath = os.path.join(PLANT_IMAGES_FOLDER, safe_name)
+    if not os.path.isfile(filepath):
+        return JSONResponse({"error": "Gambar tanaman tidak ditemukan."}, status_code=404)
+    return FileResponse(filepath)
+
+
 @app.get("/uploads/{filename}")
 def uploaded_file(filename: str):
     """Serve uploaded files."""
-    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    safe_name = os.path.basename(filename)
+    filepath = os.path.join(UPLOAD_FOLDER, safe_name)
     if not os.path.isfile(filepath):
         return JSONResponse({"error": "File tidak ditemukan."}, status_code=404)
     return FileResponse(filepath)

@@ -94,7 +94,9 @@ Image memakai base CUDA sehingga otomatis memakai GPU bila tersedia, dan tetap j
 |---|---|---|
 | `UPLOAD_FOLDER` | `./uploads` | Direktori penyimpanan gambar upload |
 | `MAX_CONTENT_LENGTH` | `16777216` (16 MB) | Batas ukuran upload (byte) |
-| `CORS_ORIGINS` | `*` | Daftar origin dipisah koma, atau `*` untuk semua |
+| `APP_ENV` | `development` | Mode aplikasi (`development` atau `production`) |
+| `CORS_ORIGINS` | `*` (dev) / *(kosong di prod)* | Daftar domain origin dipisah koma (mis. `https://herbalscan.app,https://admin.herbalscan.app`). **Jangan gunakan `*` di produksi.** |
+| `RATE_LIMIT_CLASSIFY` | `10/minute` | Batas request per IP untuk `POST /api/classify` |
 | `PUBLIC_BASE_URL` | *(kosong)* | Base URL absolut untuk `image_url` (mis. `https://api.example.com`) |
 | `FIREBASE_CREDENTIALS` | `./serviceAccountKey.json` | Path kredensial Firebase Admin |
 | `USE_BACKGROUND_REMOVAL` | `true` | `false`/`0` untuk mematikan rembg (gambar mentah langsung ke model) |
@@ -109,7 +111,14 @@ Image memakai base CUDA sehingga otomatis memakai GPU bila tersedia, dan tetap j
 | `PORT` | `8000` | Port server (dipakai Dockerfile) |
 | `WEB_CONCURRENCY` | `1` | Jumlah worker uvicorn (Dockerfile) |
 
-Jika `FIREBASE_CREDENTIALS` tidak ada, Firestore otomatis nonaktif dan API memakai `data/herbal_metadata.json`.
+Jika `FIREBASE_CREDENTIALS` tidak ada (atau Firestore tidak dapat dihubungi), API otomatis memakai `data/herbal_metadata.json` untuk katalog tanaman.
+
+Untuk deployment produksi, atur environment variable `APP_ENV=production` dan tentukan domain yang diizinkan secara eksplisit, misalnya:
+
+```bash
+export APP_ENV=production
+export CORS_ORIGINS="https://herbalscan.app,https://admin.herbalscan.app"
+```
 
 ---
 
@@ -123,7 +132,7 @@ Base URL: `http://localhost:8000`
 | `GET` | `/health` | Liveness probe (`{"status": "ok"}`) |
 | `GET` | `/api/plants` | Katalog semua tanaman herbal (mendukung `?search=...`) |
 | `GET` | `/api/plants/{class_id}` | Detail 1 tanaman berdasarkan ID (misal `/api/plants/sirih`) |
-| `POST` | `/api/classify` | Upload gambar → hasil klasifikasi (JSON) |
+| `POST` | `/api/classify` | Upload gambar → hasil klasifikasi (JSON), rate limit `10/menit` per IP |
 | `GET` | `/uploads/{filename}` | Mengambil file gambar hasil upload |
 | `GET` | `/docs` | Swagger UI (otomatis dari FastAPI) |
 | `GET` | `/redoc` | ReDoc API documentation |
@@ -134,15 +143,13 @@ Base URL: `http://localhost:8000`
 
 | Field | Tipe | Wajib | Keterangan |
 |---|---|---|---|
-| `image` | file | Ya | JPG, JPEG, PNG, atau WebP (maks 16 MB) |
-| `user_id` | string | Tidak | ID pengguna; alternatif via header `X-User-ID` |
+| `image` | file | Ya | JPG, JPEG, PNG, atau WebP valid (cek ekstensi, magic bytes, & integritas gambar; maks 16 MB) |
 
 **Contoh request:**
 
 ```bash
 curl -X POST http://localhost:8000/api/classify \
-  -F "image=@daun.jpg" \
-  -F "user_id=user-123"
+  -F "image=@daun.jpg"
 ```
 
 **Contoh response `200`:**
@@ -167,14 +174,13 @@ curl -X POST http://localhost:8000/api/classify \
   "gate_score": 0.9987,
   "entropy": 0.4043,
   "energy": -4.4205,
-  "image_url": "http://localhost:8000/uploads/e9cf6bfee81a4d469206eea94cebcafa.jpg",
-  "scan_id": "AbCdEf123456"
+  "image_url": "http://localhost:8000/uploads/e9cf6bfee81a4d469206eea94cebcafa.jpg"
 }
 ```
 
 `confidence_level`: `high` (≥ 0.40), `medium` (< 0.40), `low` (< 0.20).
 
-`scan_id` hanya ada bila Firestore aktif.
+Endpoint ini dibatasi rate limit (default `10` request per menit per IP). Jika melewati batas, server membalas `429 Too Many Requests`.
 
 ### Routing dua model
 
@@ -211,8 +217,11 @@ Catatan:
 |---|---|---|
 | `400` | `{"error": "Tidak ada file gambar yang diunggah."}` | Field `image` kosong |
 | `400` | `{"error": "Format file tidak didukung. Gunakan JPG, PNG, atau WebP."}` | Ekstensi tidak diizinkan |
+| `400` | `{"error": "Isi file tidak valid. Pastikan file benar-benar gambar JPG, PNG, atau WebP."}` | Magic bytes file bukan JPG/PNG/WebP asli |
+| `400` | `{"error": "File gambar rusak atau korup dan tidak dapat diproses."}` | File gambar korup/tidak dapat dibuka |
 | `413` | `{"error": "Ukuran file terlalu besar. Maksimal 16 MB."}` | Melebihi batas upload |
-| `404` | `{"error": "Endpoint tidak ditemukan."}` | Path tidak ada |
+| `404` | `{"error": "Endpoint tidak ditemukan."}` | Path atau resource (`plant`) tidak ada |
+| `429` | `{"error": "Terlalu banyak permintaan. Silakan coba lagi nanti."}` | Melebihi batas rate limit `/api/classify` |
 | `500` | `{"error": "Terjadi kesalahan server."}` | Error internal |
 
 ---
@@ -228,4 +237,4 @@ Untuk memakai Firestore sebagai sumber katalog tanaman:
 python seed_firestore.py
 ```
 
-Data akan diunggah dari `data/herbal_metadata.json` ke koleksi `plants`. Setiap scan tersimpan ke koleksi `scans`.
+Data akan diunggah dari `data/herbal_metadata.json` ke koleksi `plants`.

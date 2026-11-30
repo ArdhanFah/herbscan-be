@@ -19,7 +19,7 @@ CALIBRATION_PATH = os.path.join(BASE_DIR, "models", "calibration.json")
 with open(METADATA_PATH, "r", encoding="utf-8") as f:
     HERBAL_METADATA: Dict[str, Any] = json.load(f)
 
-from services.firestore_service import get_plant_from_firestore, save_scan_history
+from services.firestore_service import get_plant_from_firestore
 from services.model_utils import ResizeWithPadding, load_torch_model
 from config import Config
 

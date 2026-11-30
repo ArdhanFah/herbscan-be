@@ -1,19 +1,25 @@
+import io
+import logging
 import os
-import shutil
 import uuid
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, Header, Request, UploadFile
+from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from PIL import Image, UnidentifiedImageError
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from config import Config
 from services.ml_service import predict_leaf
 from services.firestore_service import (
-    save_scan_history,
     get_all_plants,
     get_plant_by_id,
 )
+
+logger = logging.getLogger("herbalscan")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = Config.UPLOAD_FOLDER
@@ -25,13 +31,35 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app = FastAPI(title="HerbalScan API", version="2.0.0")
 
 # ──────────────────────────────────────
-# CORS (Flutter Web / dev clients)
+# Rate Limiter (slowapi)
 # ──────────────────────────────────────
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+
+
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        {"error": "Terlalu banyak permintaan. Silakan coba lagi nanti."},
+        status_code=429,
+    )
+
+
+# ──────────────────────────────────────
+# CORS (Flutter Web / production domains)
+# ──────────────────────────────────────
+
+if Config.APP_ENV == "production" and (not Config.CORS_ORIGINS or "*" in Config.CORS_ORIGINS):
+    logger.warning(
+        "[CORS] APP_ENV=production tetapi CORS_ORIGINS kosong atau memakai '*'. "
+        "Atur environment variable CORS_ORIGINS dengan domain produksi yang diizinkan."
+    )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=Config.CORS_ORIGINS,
-    allow_credentials=False,
+    allow_credentials="*" not in Config.CORS_ORIGINS and len(Config.CORS_ORIGINS) > 0,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -43,6 +71,39 @@ def allowed_file(filename: str) -> bool:
         "." in filename
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
+
+
+def detect_image_type(data: bytes) -> Optional[str]:
+    """Detect actual image format from file magic bytes (JPG, PNG, or WebP)."""
+    if len(data) < 12:
+        return None
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def validate_image_bytes(data: bytes) -> Optional[str]:
+    """
+    Validate file content using magic bytes and Pillow decoding.
+    Returns an Indonesian error message if invalid/corrupt, or None if valid.
+    """
+    if detect_image_type(data) is None:
+        return "Isi file tidak valid. Pastikan file benar-benar gambar JPG, PNG, atau WebP."
+
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            img.verify()
+        with Image.open(io.BytesIO(data)) as img:
+            img.load()
+            img.convert("RGB")
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+        return "File gambar rusak atau korup dan tidak dapat diproses."
+
+    return None
 
 
 def build_image_url(request: Request, filename: str) -> str:
@@ -139,14 +200,14 @@ def api_get_plant_detail(class_id: str):
 # ──────────────────────────────────────
 
 @app.post("/api/classify")
+@limiter.limit(Config.RATE_LIMIT_CLASSIFY)
 def api_classify(
     request: Request,
     image: Optional[UploadFile] = File(None),
-    user_id: Optional[str] = Form(None),
-    x_user_id: Optional[str] = Header(None),
 ):
     """
-    Accepts an image upload, runs the classifier, and returns JSON.
+    Accepts an image upload, validates magic bytes & integrity, runs the classifier,
+    and returns JSON.
     Sync endpoint (def) so FastAPI runs it in a threadpool — inference is CPU-bound.
     """
     if image is None or not image.filename:
@@ -158,21 +219,30 @@ def api_classify(
             status_code=400,
         )
 
+    image.file.seek(0)
+    content = image.file.read()
+    if not content:
+        return JSONResponse({"error": "File gambar kosong."}, status_code=400)
+
+    if len(content) > MAX_CONTENT_LENGTH:
+        return JSONResponse(
+            {"error": "Ukuran file terlalu besar. Maksimal 16 MB."},
+            status_code=413,
+        )
+
+    validation_error = validate_image_bytes(content)
+    if validation_error:
+        return JSONResponse({"error": validation_error}, status_code=400)
+
     ext = image.filename.rsplit(".", 1)[1].lower()
     unique_filename = f"{uuid.uuid4().hex}.{ext}"
     filepath = os.path.join(UPLOAD_FOLDER, unique_filename)
 
-    image.file.seek(0)
     with open(filepath, "wb") as buffer:
-        shutil.copyfileobj(image.file, buffer)
+        buffer.write(content)
 
     result = predict_leaf(filepath)
     result["image_url"] = build_image_url(request, unique_filename)
-
-    resolved_user_id = user_id or x_user_id
-    scan_id = save_scan_history(resolved_user_id, result)
-    if scan_id:
-        result["scan_id"] = scan_id
 
     return JSONResponse(result)
 

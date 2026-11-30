@@ -10,12 +10,20 @@ class Config:
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 16 * 1024 * 1024))  # 16 MB
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
-    # CORS — comma-separated list, or "*" to allow all (Flutter Web / dev).
+    # Application environment: "development" (default) or "production"
+    APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+
+    # CORS — comma-separated list of allowed origins.
+    # In production (APP_ENV=production), set CORS_ORIGINS explicitly; do not use "*".
+    _default_cors = "" if APP_ENV == "production" else "*"
     CORS_ORIGINS = [
         origin.strip()
-        for origin in os.environ.get("CORS_ORIGINS", "*").split(",")
+        for origin in os.environ.get("CORS_ORIGINS", _default_cors).split(",")
         if origin.strip()
     ]
+
+    # Rate limit for POST /api/classify (slowapi format, e.g. "10/minute")
+    RATE_LIMIT_CLASSIFY = os.environ.get("RATE_LIMIT_CLASSIFY", "10/minute")
 
     # Absolute base URL used to build public image URLs.
     # Leave empty to derive from the incoming request (e.g. "https://api.example.com").

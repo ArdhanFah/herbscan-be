@@ -3,6 +3,7 @@ fastapi>=0.110.0
 uvicorn[standard]>=0.29.0
 python-multipart>=0.0.9
 python-dotenv>=1.0.0
+slowapi>=0.1.9
 
 # Image Processing & Utilities
 Pillow>=10.0.0

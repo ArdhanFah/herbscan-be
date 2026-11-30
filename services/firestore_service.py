@@ -131,41 +131,6 @@ def get_plant_by_id(class_id: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def save_scan_history(user_id: str, scan_data: Dict[str, Any]) -> Optional[str]:
-    """
-    Save a new scan record to Firestore 'scans' collection.
-    Returns document ID on success.
-    """
-    client = init_firebase()
-    if client is None:
-        return None
-
-    try:
-        from firebase_admin import firestore
-        
-        payload = {
-            "user_id": user_id or "anonymous",
-            "class_id": scan_data.get("class_id"),
-            "plant_name": scan_data.get("name"),
-            "confidence": scan_data.get("confidence"),
-            "confidence_percent": scan_data.get("confidence_percent"),
-            "confidence_level": scan_data.get("confidence_level"),
-            "image_url": scan_data.get("image_url", ""),
-            "is_herbal": scan_data.get("is_herbal", False),
-            "category": scan_data.get("category"),
-            "reject_reason": scan_data.get("reject_reason"),
-            "created_at": firestore.SERVER_TIMESTAMP,
-        }
-
-        doc_ref = client.collection("scans").add(payload)
-        doc_id = doc_ref[1].id
-        logger.info(f"[Firestore] Scan history saved with ID: {doc_id}")
-        return doc_id
-    except Exception as e:
-        logger.error(f"[Firestore] Error saving scan history: {e}")
-        return None
-
-
 def seed_catalog_from_json(json_path: str) -> bool:
     """
     Upload local herbal_metadata.json into Firestore 'plants' collection.

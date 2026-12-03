@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -22,15 +23,18 @@ from services.firestore_service import (
 logger = logging.getLogger("herbalscan")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_FOLDER = os.path.join(BASE_DIR, "static")
 UPLOAD_FOLDER = Config.UPLOAD_FOLDER
 PLANT_IMAGES_FOLDER = Config.PLANT_IMAGES_FOLDER
 MAX_CONTENT_LENGTH = Config.MAX_CONTENT_LENGTH
 ALLOWED_EXTENSIONS = Config.ALLOWED_EXTENSIONS
 
+os.makedirs(STATIC_FOLDER, exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(PLANT_IMAGES_FOLDER, exist_ok=True)
 
 app = FastAPI(title="HerbalScan API", version="2.0.0")
+app.mount("/static", StaticFiles(directory=STATIC_FOLDER), name="static")
 
 # ──────────────────────────────────────
 # Rate Limiter (slowapi)

@@ -193,4 +193,7 @@ def classify_leaf(image_path: str) -> dict:
         "usage": plant["usage"],
         "confidence": confidence,
         "confidence_percent": int(confidence * 100),
+        "confidence_level": "high" if confidence >= 0.8 else "medium",
+        "is_real_model": False,
+        "reject_reason": None,
     }

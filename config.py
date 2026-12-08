@@ -29,6 +29,10 @@ class Config:
     # Rate limit for POST /api/classify (slowapi format, e.g. "10/minute")
     RATE_LIMIT_CLASSIFY = os.environ.get("RATE_LIMIT_CLASSIFY", "10/minute")
 
+    # Admin API key for write endpoints (header: X-Admin-Key).
+    # Wajib diganti di production lewat environment variable.
+    ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY", "herbalscan-admin-dev")
+
     # Absolute base URL used to build public image URLs.
     # Leave empty to derive from the incoming request (e.g. "https://api.example.com").
     PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "")

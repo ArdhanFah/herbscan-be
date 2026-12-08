@@ -1,0 +1,54 @@
+[
+  {
+    "id": "featured_1",
+    "title": "Potensi Senyawa Flavonoid Pegagan dalam Regenerasi Sel Otak dan Penuaan Dini",
+    "description": "Tanaman pegagan (Centella asiatica) telah lama dikenal dalam pengobatan tradisional Nusantara dan Ayurveda. Kajian preklinis terbaru membuktikan bahwa ekstrak terstandar yang kaya akan senyawa asiatikosida dan madekasosi",
+    "category": "Fakta Ilmiah",
+    "author_name": "dr. Burhanuddin Ihsan S.Pk, M.Si.",
+    "author_initials": "BI",
+    "image_url": "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&auto=format&fit=crop&q=80",
+    "content": "Tanaman pegagan (Centella asiatica) telah lama dikenal dalam pengobatan tradisional Nusantara dan Ayurveda. Kajian preklinis terbaru membuktikan bahwa ekstrak terstandar yang kaya akan senyawa asiatikosida dan madekasosida memicu neurogenesis pada hippocampus otak.\n\nSenyawa flavonoid aktif pada pegagan berperan sebagai antioksidan kuat yang melindungi membran sel neuron dari stres oksidatif dan penumpukan plak amiloid-beta. Hal ini memperlambat proses penuaan dini sel otak dan membantu meningkatkan konsentrasi secara signifikan.\n\nCatatan Dokter: Penggunaan herbal pegagan sebaiknya dikonsumsi dengan dosis terukur (300-500 mg ekstrak kering per hari) dan diseduh dengan air bersuhu 70-80 derajat Celsius agar kandungan bioaktif tidak rusak.",
+    "is_featured": true,
+    "created_at": "2026-12-08T15:12:27.290076Z",
+    "updated_at": "2026-12-08T15:12:27.290076Z"
+  },
+  {
+    "id": "art_1",
+    "title": "Waspadai Gejala Awal Serangan Jantung Sedini Mungkin",
+    "description": "Penyakit jantung sering kali tidak menunjukkan gejala yang jelas pada tahap awal. Mengenali tanda-tandanya sejak dini sangat penting untuk mencegah komplikasi yang lebih serius.",
+    "category": "Tips Dokter",
+    "author_name": "dr. Daana Hafidhil Islam S.Pk, M.Si.",
+    "author_initials": "DH",
+    "image_url": "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80",
+    "content": "Penyakit jantung sering kali tidak menunjukkan gejala yang jelas pada tahap awal. Mengenali tanda-tandanya sejak dini sangat penting untuk mencegah komplikasi yang lebih serius.\n\nBeberapa gejala awal yang perlu diwaspadai antara lain nyeri dada, sesak napas saat aktivitas ringan, mudah lelah, serta rasa tidak nyaman yang menjalar ke lengan, leher, atau rahang.\n\nTips Dokter: Terapkan pola makan sehat, rutin berolahraga, kelola stres, dan lakukan pemeriksaan kesehatan berkala, terutama bila memiliki riwayat hipertensi atau kolesterol tinggi.",
+    "is_featured": false,
+    "created_at": "2026-12-08T15:12:27.290076Z",
+    "updated_at": "2026-12-08T15:12:27.290076Z"
+  },
+  {
+    "id": "art_2",
+    "title": "UNS Solo Jadi Pusat Pengembangan Obat Herbal",
+    "description": "Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia. Fasilitas ini menggabungkan uji in vitro, uji in vivo, hingga tahap uji klinis fase ",
+    "category": "Uji Klinis",
+    "author_name": "Prof. Dr. dr. Hartono, M.Si.",
+    "author_initials": "HO",
+    "image_url": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80",
+    "content": "Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia. Fasilitas ini menggabungkan uji in vitro, uji in vivo, hingga tahap uji klinis fase III.\n\nRiset difokuskan pada standarisasi ekstrak rimpang herbal asli nusantara seperti Curcuma xanthorrhiza (temulawak) dan Zingiber officinale (jahe merah) guna menghasilkan fitofarmaka berdaya saing global.",
+    "is_featured": false,
+    "created_at": "2026-12-05T15:20:27.290076Z",
+    "updated_at": "2026-12-05T15:20:27.290076Z"
+  },
+  {
+    "id": "art_3",
+    "title": "Standarisasi Ekstrak Herbal untuk Terapi Modern",
+    "description": "Pengembangan obat herbal terstandar membutuhkan sinergi multi-disiplin antara farmakologi, bioteknologi, dan dunia klinis modern. Melalui standarisasi senyawa bioaktif, herbal Indonesia siap menjadi alternatif terapi pri",
+    "category": "Uji Klinis",
+    "author_name": "Prof. Dr. dr. Hartono, M.Si.",
+    "author_initials": "HO",
+    "image_url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80",
+    "content": "Pengembangan obat herbal terstandar membutuhkan sinergi multi-disiplin antara farmakologi, bioteknologi, dan dunia klinis modern. Melalui standarisasi senyawa bioaktif, herbal Indonesia siap menjadi alternatif terapi primer.\n\nSetiap batch ekstrak diuji kadar senyawa aktifnya, bebas kontaminan, dan memiliki efek farmakologis yang konsisten sebelum masuk ke tahap uji klinis.",
+    "is_featured": false,
+    "created_at": "2026-12-05T15:20:27.290076Z",
+    "updated_at": "2026-12-05T15:20:27.290076Z"
+  }
+]

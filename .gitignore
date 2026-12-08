@@ -73,3 +73,6 @@ Thumbs.db
 
 # Runtime scan history (local dev fallback)
 data/scans.json
+
+# Local installer (terlalu besar untuk GitHub)
+Miniconda3-latest-MacOSX-arm64.sh

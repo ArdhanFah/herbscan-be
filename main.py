@@ -23,6 +23,7 @@ from routers.articles import router as articles_router
 from routers.articles import admin_router as articles_admin_router
 from routers.scans import router as scans_router
 from routers.dashboard import router as dashboard_router
+from routers.admin_plants import router as admin_plants_router
 
 logger = logging.getLogger("herbalscan")
 
@@ -124,6 +125,8 @@ def root():
             "article_detail": "GET /api/articles/{article_id}",
             "scans": "GET /api/scans",
             "dashboard_summary": "GET /api/dashboard/summary",
+            "admin_articles": "POST/PUT/DELETE /api/admin/articles",
+            "admin_plants": "POST/PUT/DELETE /api/admin/plants",
         },
     }
 
@@ -333,13 +336,14 @@ async def internal_error(request: Request, exc):
 
 
 # ──────────────────────────────────────
-# Additional routers (articles, scans, dashboard)
+# Additional routers (articles, scans, dashboard, admin)
 # ──────────────────────────────────────
 
 app.include_router(articles_router)
 app.include_router(articles_admin_router)
 app.include_router(scans_router)
 app.include_router(dashboard_router)
+app.include_router(admin_plants_router)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,21 @@
 import os
 import json
 import logging
+import threading
 from typing import Dict, Any, Optional, List
 
 logger = logging.getLogger("firestore_service")
 
 # Global Firestore DB client
 db = None
+
+_metadata_lock = threading.Lock()
+
+METADATA_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "herbal_metadata.json",
+)
 
 def init_firebase():
     """
@@ -158,3 +167,95 @@ def seed_catalog_from_json(json_path: str) -> bool:
     except Exception as e:
         logger.error(f"[Firestore] Error seeding catalog: {e}")
         return False
+
+
+# ──────────────────────────────────────
+# Admin write operations (plants catalog)
+# ──────────────────────────────────────
+
+def _load_local_catalog() -> Dict[str, Any]:
+    if not os.path.exists(METADATA_PATH):
+        return {}
+    with open(METADATA_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data if isinstance(data, dict) else {}
+
+
+def _save_local_catalog(data: Dict[str, Any]) -> None:
+    os.makedirs(os.path.dirname(METADATA_PATH), exist_ok=True)
+    tmp_path = f"{METADATA_PATH}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp_path, METADATA_PATH)
+
+
+def create_plant(class_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Tambah tanaman baru. Return None jika class_id sudah dipakai."""
+    info = {k: v for k, v in payload.items() if k != "class_id"}
+
+    if get_plant_by_id(class_id) is not None:
+        return None
+
+    client = init_firebase()
+    if client is not None:
+        try:
+            client.collection("plants").document(class_id).set(info)
+            return {"class_id": class_id, **info}
+        except Exception as e:
+            logger.error(f"[Firestore] Gagal menambah tanaman {class_id}: {e}")
+
+    with _metadata_lock:
+        catalog = _load_local_catalog()
+        catalog[class_id] = info
+        _save_local_catalog(catalog)
+    return {"class_id": class_id, **info}
+
+
+def update_plant(class_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Perbarui sebagian field tanaman. Return None jika tidak ditemukan."""
+    existing = get_plant_by_id(class_id)
+    if existing is None:
+        return None
+
+    updates = {k: v for k, v in payload.items() if k not in ("class_id", "id")}
+    if not updates:
+        return existing
+
+    client = init_firebase()
+    if client is not None:
+        try:
+            client.collection("plants").document(class_id).set(updates, merge=True)
+        except Exception as e:
+            logger.error(f"[Firestore] Gagal memperbarui tanaman {class_id}: {e}")
+
+    # Selalu sinkronkan fallback lokal agar tetap konsisten.
+    with _metadata_lock:
+        catalog = _load_local_catalog()
+        item = dict(catalog.get(class_id, {}))
+        item.update(updates)
+        catalog[class_id] = item
+        _save_local_catalog(catalog)
+
+    return {**existing, **updates, "class_id": class_id}
+
+
+def delete_plant(class_id: str) -> bool:
+    """Hapus tanaman dari katalog."""
+    existing = get_plant_by_id(class_id)
+    if existing is None:
+        return False
+
+    client = init_firebase()
+    if client is not None:
+        try:
+            client.collection("plants").document(class_id).delete()
+        except Exception as e:
+            logger.error(f"[Firestore] Gagal menghapus tanaman {class_id}: {e}")
+
+    with _metadata_lock:
+        catalog = _load_local_catalog()
+        if class_id in catalog:
+            del catalog[class_id]
+            _save_local_catalog(catalog)
+    return True

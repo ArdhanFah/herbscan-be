@@ -51,7 +51,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+belimbing+wuluh",
-    "image": "jahe.jpg",
+    "image": "belimbing_wuluh.jpeg",
     "is_herbal": true
   },
   "jambu_biji": {
@@ -106,7 +106,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+jambu+biji+untuk,+diare",
-    "image": "jahe.jpg",
+    "image": "jambu_biji.jpeg",
     "is_herbal": true
   },
   "jeruk_nipis": {
@@ -161,7 +161,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+jeruk+nipis+untuk,+kesehatan",
-    "image": "jahe.jpg",
+    "image": "jeruk_nipis.jpeg",
     "is_herbal": true
   },
   "kemangi": {
@@ -216,7 +216,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+daun+kemangi+untuk,+kesehatan",
-    "image": "jahe.jpg",
+    "image": "kemangi.jpeg",
     "is_herbal": true
   },
   "lidah_buaya": {
@@ -271,7 +271,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=cara+mengolah+gel+lidah+buaya,+alami",
-    "image": "jahe.jpg",
+    "image": "lidah_buaya.jpeg",
     "is_herbal": true
   },
   "nangka": {
@@ -326,7 +326,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+rebusan+daun+nangka+untuk,+kesehatan",
-    "image": "jahe.jpg",
+    "image": "nangka.jpeg",
     "is_herbal": true
   },
   "pandan": {
@@ -381,7 +381,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+rebusan+daun+pandan+untuk,+asam+urat",
-    "image": "jahe.jpg",
+    "image": "pandan.jpeg",
     "is_herbal": true
   },
   "pepaya": {
@@ -436,7 +436,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=cara+membuat+jus+daun+pepaya,+untuk+dbd",
-    "image": "jahe.jpg",
+    "image": "pepaya.jpeg",
     "is_herbal": true
   },
   "seledri": {
@@ -491,7 +491,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+jus+seledri+untuk+darah,+tinggi",
-    "image": "jahe.jpg",
+    "image": "seledri.jpeg",
     "is_herbal": true
   },
   "sirih": {
@@ -546,7 +546,7 @@
       ]
     },
     "youtube": "https://www.youtube.com/results?search_query=manfaat+air+rebusan+daun+sirih",
-    "image": "jahe.jpg",
+    "image": "sirih.jpeg",
     "is_herbal": true
   },
   "bukan_herbal": {
@@ -584,6 +584,6 @@
       ]
     },
     "youtube": "",
-    "image": "jahe.jpg"
+    "image": null
   }
 }

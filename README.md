@@ -99,6 +99,7 @@ Image memakai base CUDA sehingga otomatis memakai GPU bila tersedia, dan tetap j
 | `APP_ENV` | `development` | Mode aplikasi (`development` atau `production`) |
 | `CORS_ORIGINS` | `*` (dev) / *(kosong di prod)* | Daftar domain origin dipisah koma (mis. `https://herbalscan.app,https://admin.herbalscan.app`). **Jangan gunakan `*` di produksi.** |
 | `RATE_LIMIT_CLASSIFY` | `10/minute` | Batas request per IP untuk `POST /api/classify` |
+| `ADMIN_API_KEY` | `herbalscan-admin-dev` | Kunci header `X-Admin-Key` untuk semua endpoint tulis admin. **Wajib diganti di production.** |
 | `PUBLIC_BASE_URL` | *(kosong)* | Base URL absolut untuk `image_url` (mis. `https://api.example.com`) |
 | `FIREBASE_CREDENTIALS` | `./serviceAccountKey.json` | Path kredensial Firebase Admin |
 | `USE_BACKGROUND_REMOVAL` | `true` | `false`/`0` untuk mematikan rembg (gambar mentah langsung ke model) |
@@ -133,12 +134,46 @@ Base URL: `http://localhost:8000`
 | `GET` | `/` | Info API + daftar endpoint |
 | `GET` | `/health` | Liveness probe (`{"status": "ok"}`) |
 | `GET` | `/api/plants` | Katalog semua tanaman herbal (mendukung `?search=...`) |
+| `GET` | `/api/plants/popular` | Tanaman paling sering dipindai (`?limit=5`) + `scan_count` |
 | `GET` | `/api/plants/{class_id}` | Detail 1 tanaman berdasarkan ID (misal `/api/plants/sirih`) |
+| `GET` | `/api/articles` | Daftar artikel (`?search=`, `?category=`, `?featured=`, `?limit=`, `?offset=`) |
+| `GET` | `/api/articles/{article_id}` | Detail artikel |
+| `GET` | `/api/scans` | Riwayat pindai (`?device_id=`, `?limit=`, `?offset=`, `?herbal_only=`) |
+| `DELETE` | `/api/scans/{scan_id}` | Hapus 1 riwayat (butuh `device_id` yang cocok atau `X-Admin-Key`) |
+| `DELETE` | `/api/scans` | Hapus semua riwayat perangkat, atau seluruhnya dengan `X-Admin-Key` |
+| `GET` | `/api/dashboard/summary` | Agregat dashboard (`?device_id=`) |
+| `POST/PUT/DELETE` | `/api/admin/articles` | CRUD artikel (header `X-Admin-Key`) |
+| `POST/PUT/DELETE` | `/api/admin/plants` | CRUD tanaman (header `X-Admin-Key`) |
+| `POST` | `/api/admin/plants/{class_id}/image` | Upload gambar tanaman (header `X-Admin-Key`) |
 | `GET` | `/static/plants/{filename}` | Mengambil gambar statis katalog tanaman (misal `/static/plants/jahe.jpg`) |
 | `POST` | `/api/classify` | Upload gambar → hasil klasifikasi (JSON), rate limit `10/menit` per IP |
 | `GET` | `/uploads/{filename}` | Mengambil file gambar hasil upload |
 | `GET` | `/docs` | Swagger UI (otomatis dari FastAPI) |
 | `GET` | `/redoc` | ReDoc API documentation |
+
+### Artikel, Riwayat Scan & Dashboard
+
+- Artikel disimpan di Firestore collection `articles`; tanpa Firebase otomatis memakai `data/articles.json`.
+- Riwayat scan disimpan di Firestore collection `scans`; tanpa Firebase memakai `data/scans.json`.
+- `POST /api/classify` menerima field opsional `device_id` (multipart). Jika diisi, hasil otomatis masuk riwayat scan dan respons mendapat `scan_id`.
+- `GET /api/dashboard/summary` mengembalikan `plants_total`, `articles_total`, `total_scans`, `scans_today`, `top_plants`, dan `recent_scans`.
+- Endpoint tulis admin wajib menyertakan header `X-Admin-Key: <ADMIN_API_KEY>`.
+
+Contoh:
+
+```bash
+curl -X POST http://localhost:8000/api/classify \
+  -F "image=@daun.jpg" -F "device_id=device-123"
+
+curl "http://localhost:8000/api/scans?device_id=device-123"
+curl "http://localhost:8000/api/dashboard/summary?device_id=device-123"
+
+curl -X POST http://localhost:8000/api/admin/articles \
+  -H "X-Admin-Key: herbalscan-admin-dev" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Judul Artikel","category":"Tips Dokter","content":"Isi artikel..."}'
+```
+
 
 ### `POST /api/classify`
 

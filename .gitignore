@@ -70,3 +70,6 @@ ENV/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Runtime scan history (local dev fallback)
+data/scans.json

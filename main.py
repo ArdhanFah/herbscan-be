@@ -3,7 +3,7 @@ import os
 import uuid
 from typing import Optional
 
-from fastapi import FastAPI, File, Request, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,6 +12,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from config import Config
+from services import scan_service
 from services.image_utils import allowed_file, validate_image_bytes
 from services.ml_service import predict_leaf
 from services.firestore_service import (
@@ -20,6 +21,8 @@ from services.firestore_service import (
 )
 from routers.articles import router as articles_router
 from routers.articles import admin_router as articles_admin_router
+from routers.scans import router as scans_router
+from routers.dashboard import router as dashboard_router
 
 logger = logging.getLogger("herbalscan")
 
@@ -112,12 +115,15 @@ def root():
         "endpoints": {
             "health": "GET /health",
             "plants": "GET /api/plants",
+            "popular_plants": "GET /api/plants/popular",
             "plant_detail": "GET /api/plants/{class_id}",
             "plant_image": "GET /static/plants/{filename}",
             "classify": "POST /api/classify",
             "uploaded_file": "GET /uploads/{filename}",
             "articles": "GET /api/articles",
             "article_detail": "GET /api/articles/{article_id}",
+            "scans": "GET /api/scans",
+            "dashboard_summary": "GET /api/dashboard/summary",
         },
     }
 
@@ -169,6 +175,41 @@ def api_get_plants(request: Request, search: Optional[str] = None):
     return JSONResponse({"total": len(enriched_plants), "data": enriched_plants})
 
 
+@app.get("/api/plants/popular")
+def api_popular_plants(request: Request, limit: int = 5):
+    """
+    Tanaman paling sering dipindai (dari riwayat scan), dilengkapi data katalog.
+    Bila riwayat masih kosong, daftar diisi dari katalog agar dashboard tetap tampil.
+    """
+    limit = max(1, min(limit, 20))
+    plants = get_all_plants()
+    by_id = {p.get("class_id"): p for p in plants if p.get("class_id")}
+
+    data = []
+    used = set()
+    for entry in scan_service.popular_plants(limit=limit):
+        plant = by_id.get(entry.get("class_id"))
+        if plant is None:
+            continue
+        item = attach_plant_image_url(request, plant)
+        item["scan_count"] = entry.get("count", 0)
+        data.append(item)
+        used.add(entry.get("class_id"))
+
+    for plant in plants:
+        if len(data) >= limit:
+            break
+        class_id = plant.get("class_id")
+        if class_id in used or not plant.get("is_herbal", True):
+            continue
+        item = attach_plant_image_url(request, plant)
+        item["scan_count"] = 0
+        data.append(item)
+        used.add(class_id)
+
+    return {"total": len(data), "data": data}
+
+
 @app.get("/api/plants/{class_id}")
 def api_get_plant_detail(request: Request, class_id: str):
     """
@@ -193,6 +234,7 @@ def api_get_plant_detail(request: Request, class_id: str):
 def api_classify(
     request: Request,
     image: Optional[UploadFile] = File(None),
+    device_id: Optional[str] = Form(None),
 ):
     """
     Accepts an image upload, validates magic bytes & integrity, runs the classifier,
@@ -232,6 +274,10 @@ def api_classify(
 
     result = predict_leaf(filepath)
     result["image_url"] = build_image_url(request, unique_filename)
+
+    scan = scan_service.record_scan(result, device_id=device_id)
+    if scan:
+        result["scan_id"] = scan["id"]
 
     return JSONResponse(result)
 
@@ -287,11 +333,13 @@ async def internal_error(request: Request, exc):
 
 
 # ──────────────────────────────────────
-# Additional routers (articles)
+# Additional routers (articles, scans, dashboard)
 # ──────────────────────────────────────
 
 app.include_router(articles_router)
 app.include_router(articles_admin_router)
+app.include_router(scans_router)
+app.include_router(dashboard_router)
 
 
 if __name__ == "__main__":

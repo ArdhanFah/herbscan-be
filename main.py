@@ -13,7 +13,11 @@ from slowapi.util import get_remote_address
 
 from config import Config
 from services import scan_service
-from services.image_utils import allowed_file, validate_image_bytes
+from services.image_utils import (
+    allowed_file,
+    detect_image_type,
+    validate_image_bytes,
+)
 from services.ml_service import predict_leaf
 from services.firestore_service import (
     get_all_plants,
@@ -244,14 +248,8 @@ def api_classify(
     and returns JSON.
     Sync endpoint (def) so FastAPI runs it in a threadpool — inference is CPU-bound.
     """
-    if image is None or not image.filename:
+    if image is None:
         return JSONResponse({"error": "Tidak ada file gambar yang diunggah."}, status_code=400)
-
-    if not allowed_file(image.filename):
-        return JSONResponse(
-            {"error": "Format file tidak didukung. Gunakan JPG, PNG, atau WebP."},
-            status_code=400,
-        )
 
     image.file.seek(0)
     content = image.file.read()
@@ -268,7 +266,16 @@ def api_classify(
     if validation_error:
         return JSONResponse({"error": validation_error}, status_code=400)
 
-    ext = image.filename.rsplit(".", 1)[1].lower()
+    # Sebagian klien (mis. image_picker iOS) bisa mengirim filename kosong.
+    # Validasi tetap memakai isi file, lalu tentukan ekstensi dari magic bytes.
+    filename = (image.filename or "").strip()
+    if filename and not allowed_file(filename):
+        return JSONResponse(
+            {"error": "Format file tidak didukung. Gunakan JPG, PNG, atau WebP."},
+            status_code=400,
+        )
+
+    ext = detect_image_type(content) or "jpg"
     unique_filename = f"{uuid.uuid4().hex}.{ext}"
     filepath = os.path.join(UPLOAD_FOLDER, unique_filename)
 

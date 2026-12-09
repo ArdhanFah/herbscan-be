@@ -154,6 +154,7 @@ Base URL: `http://localhost:8000`
 ### Artikel, Riwayat Scan & Dashboard
 
 - Artikel disimpan di Firestore collection `articles`; tanpa Firebase otomatis memakai `data/articles.json`.
+- Foto artikel disimpan di `static/articles/` dan disajikan lewat `/static/articles/{filename}`. Field `source_url`/`source_name` dipakai aplikasi untuk menampilkan tautan ke artikel asli.
 - Riwayat scan disimpan di Firestore collection `scans`; tanpa Firebase memakai `data/scans.json`.
 - `POST /api/classify` menerima field opsional `device_id` (multipart). Jika diisi, hasil otomatis masuk riwayat scan dan respons mendapat `scan_id`.
 - `GET /api/dashboard/summary` mengembalikan `plants_total`, `articles_total`, `total_scans`, `scans_today`, `top_plants`, dan `recent_scans`.
@@ -167,7 +168,7 @@ Beranda Flutter memakai empat sumber data berikut. Semua field yang dibaca UI di
 |---|---|---|
 | Riwayat Pindai Terakhir | `GET /api/scans?device_id=...` | `plant_name`, `latin_name`, `confidence_percent`, `created_at`, `image_url`, `benefits`, `description` |
 | Daun Herbal Popular | `GET /api/plants/popular?limit=10` | `class_id`, `name`, `latin_name`, `tag`, `image_url`, `is_herbal`, `scan_count` |
-| Artikel Pilihan | `GET /api/articles` | `id`, `title`, `category`, `author_name`, `image_url`, `is_featured`, `time_ago` |
+| Artikel Pilihan | `GET /api/articles` | `id`, `title`, `description`, `category`, `author_name`, `image_url`, `content`, `source_url`, `source_name`, `is_featured`, `time_ago` |
 | Filter kategori | `GET /api/plants` | `tag`, `benefit`, `description` (dipakai untuk mencocokkan kategori) |
 
 Catatan:

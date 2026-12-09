@@ -30,6 +30,8 @@ ARTICLE_FIELDS = (
     "author_initials",
     "image_url",
     "content",
+    "source_url",
+    "source_name",
     "is_featured",
 )
 
@@ -286,6 +288,8 @@ def create_article(payload: Dict[str, Any]) -> Dict[str, Any]:
         "author_initials": str(payload.get("author_initials") or "AH").strip()[:4],
         "image_url": str(payload.get("image_url") or "").strip(),
         "content": str(payload.get("content") or "").strip(),
+        "source_url": str(payload.get("source_url") or "").strip(),
+        "source_name": str(payload.get("source_name") or "").strip(),
         "is_featured": bool(payload.get("is_featured", False)),
         "created_at": now,
         "updated_at": now,

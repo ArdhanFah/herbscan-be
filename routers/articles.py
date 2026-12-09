@@ -1,10 +1,12 @@
 """Endpoint artikel: baca publik + CRUD admin."""
 
+import os
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from config import Config
 from services import article_service
 from services.auth import require_admin
 
@@ -25,6 +27,8 @@ class ArticleCreate(BaseModel):
     author_initials: str = "AH"
     image_url: str = ""
     content: str = ""
+    source_url: str = ""
+    source_name: str = ""
     is_featured: bool = False
 
 
@@ -36,11 +40,28 @@ class ArticleUpdate(BaseModel):
     author_initials: Optional[str] = None
     image_url: Optional[str] = None
     content: Optional[str] = None
+    source_url: Optional[str] = None
+    source_name: Optional[str] = None
     is_featured: Optional[bool] = None
+
+
+def _with_absolute_image(request: Request, article: dict) -> dict:
+    """Ubah path gambar statis artikel menjadi URL absolut sesuai host request."""
+    item = dict(article)
+    image = str(item.get("image_url") or "").strip()
+    if image and not image.startswith(("http://", "https://")):
+        filename = os.path.basename(image)
+        if Config.PUBLIC_BASE_URL:
+            base = Config.PUBLIC_BASE_URL.rstrip("/")
+        else:
+            base = str(request.base_url).rstrip("/")
+        item["image_url"] = f"{base}/static/articles/{filename}"
+    return item
 
 
 @router.get("")
 def api_list_articles(
+    request: Request,
     search: Optional[str] = Query(default=None),
     category: Optional[str] = Query(default=None),
     featured: Optional[bool] = Query(default=None),
@@ -54,15 +75,18 @@ def api_list_articles(
         limit=limit,
         offset=offset,
     )
-    return {"total": len(items), "data": items}
+    return {
+        "total": len(items),
+        "data": [_with_absolute_image(request, a) for a in items],
+    }
 
 
 @router.get("/{article_id}")
-def api_get_article(article_id: str):
+def api_get_article(article_id: str, request: Request):
     article = article_service.get_article(article_id)
     if article is None:
         raise HTTPException(status_code=404, detail=f"Artikel '{article_id}' tidak ditemukan.")
-    return article
+    return _with_absolute_image(request, article)
 
 
 @admin_router.post("", status_code=201)

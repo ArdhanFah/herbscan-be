@@ -159,6 +159,23 @@ Base URL: `http://localhost:8000`
 - `GET /api/dashboard/summary` mengembalikan `plants_total`, `articles_total`, `total_scans`, `scans_today`, `top_plants`, dan `recent_scans`.
 - Endpoint tulis admin wajib menyertakan header `X-Admin-Key: <ADMIN_API_KEY>`.
 
+#### Kontrak data Beranda (Flutter)
+
+Beranda Flutter memakai empat sumber data berikut. Semua field yang dibaca UI disediakan API.
+
+| Bagian Beranda | Endpoint | Field yang dipakai |
+|---|---|---|
+| Riwayat Pindai Terakhir | `GET /api/scans?device_id=...` | `plant_name`, `latin_name`, `confidence_percent`, `created_at`, `image_url`, `benefits`, `description` |
+| Daun Herbal Popular | `GET /api/plants/popular?limit=10` | `class_id`, `name`, `latin_name`, `tag`, `image_url`, `is_herbal`, `scan_count` |
+| Artikel Pilihan | `GET /api/articles` | `id`, `title`, `category`, `author_name`, `image_url`, `is_featured`, `time_ago` |
+| Filter kategori | `GET /api/plants` | `tag`, `benefit`, `description` (dipakai untuk mencocokkan kategori) |
+
+Catatan:
+
+- `benefits` dan `description` pada riwayat diambil dari katalog saat endpoint dibaca, sehingga tetap muncul setelah riwayat disinkronkan dari server.
+- `time_ago` dihitung dari `created_at` dalam bahasa Indonesia.
+- `scan_count` baru terisi setelah model asli aktif; selama mock classifier dipakai, nilainya 0 dan daftar populer memakai urutan katalog.
+
 Contoh:
 
 ```bash

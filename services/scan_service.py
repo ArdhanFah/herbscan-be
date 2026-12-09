@@ -63,6 +63,21 @@ def record_scan(result: Dict[str, Any], device_id: Optional[str] = None) -> Opti
     ke pemanggil agar kegagalan penyimpanan tidak menggagalkan klasifikasi."""
     try:
         created = _now()
+
+        # Simpan khasiat & deskripsi agar modal detail riwayat di beranda tetap
+        # lengkap, termasuk untuk hasil mock classifier yang tidak punya class_id.
+        benefits: List[str] = []
+        raw_benefits = result.get("benefits")
+        if isinstance(raw_benefits, list):
+            for benefit in raw_benefits:
+                name = (
+                    str(benefit.get("name") or "").strip()
+                    if isinstance(benefit, dict)
+                    else str(benefit).strip()
+                )
+                if name:
+                    benefits.append(name)
+
         item = {
             "id": uuid.uuid4().hex,
             "device_id": (device_id or "").strip()[:128] or None,
@@ -76,6 +91,8 @@ def record_scan(result: Dict[str, Any], device_id: Optional[str] = None) -> Opti
             "is_real_model": bool(result.get("is_real_model", False)),
             "reject_reason": result.get("reject_reason"),
             "image_url": result.get("image_url"),
+            "benefits": benefits,
+            "description": result.get("description") or None,
             "created_at": _iso(created),
         }
 

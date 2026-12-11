@@ -141,7 +141,8 @@ Base URL: `http://localhost:8000`
 | `GET` | `/api/scans` | Riwayat pindai (`?device_id=`, `?limit=`, `?offset=`, `?herbal_only=`) |
 | `DELETE` | `/api/scans/{scan_id}` | Hapus 1 riwayat (butuh `device_id` yang cocok atau `X-Admin-Key`) |
 | `DELETE` | `/api/scans` | Hapus semua riwayat perangkat, atau seluruhnya dengan `X-Admin-Key` |
-| `GET` | `/api/dashboard/summary` | Agregat dashboard (`?device_id=`) |
+| `GET` | `/api/dashboard` | **Agregat beranda**: statistik + riwayat + tanaman populer + artikel (`?device_id=`) |
+| `GET` | `/api/dashboard/summary` | Ringkasan statistik dashboard (`?device_id=`) |
 | `POST/PUT/DELETE` | `/api/admin/articles` | CRUD artikel (header `X-Admin-Key`) |
 | `POST/PUT/DELETE` | `/api/admin/plants` | CRUD tanaman (header `X-Admin-Key`) |
 | `POST` | `/api/admin/plants/{class_id}/image` | Upload gambar tanaman (header `X-Admin-Key`) |
@@ -157,19 +158,31 @@ Base URL: `http://localhost:8000`
 - Foto artikel disimpan di `static/articles/` dan disajikan lewat `/static/articles/{filename}`. Field `source_url`/`source_name` dipakai aplikasi untuk menampilkan tautan ke artikel asli.
 - Riwayat scan disimpan di Firestore collection `scans`; tanpa Firebase memakai `data/scans.json`.
 - `POST /api/classify` menerima field opsional `device_id` (multipart). Jika diisi, hasil otomatis masuk riwayat scan dan respons mendapat `scan_id`.
-- `GET /api/dashboard/summary` mengembalikan `plants_total`, `articles_total`, `total_scans`, `scans_today`, `top_plants`, dan `recent_scans`.
+- `GET /api/dashboard` menggabungkan seluruh data beranda dalam satu respons:
+  `summary` (statistik), `recent_scans`, `popular_plants`, `featured_articles`,
+  dan `latest_articles`. Query opsional: `device_id`, `recent_limit`,
+  `popular_limit`, `article_limit`.
+- `GET /api/dashboard/summary` tetap tersedia untuk klien lama dan
+  mengembalikan `plants_total`, `articles_total`, `total_scans`, `scans_today`,
+  `scans_week`, `scans_herbal`, `unique_plants_scanned`, `top_plants`, dan
+  `recent_scans`.
 - Endpoint tulis admin wajib menyertakan header `X-Admin-Key: <ADMIN_API_KEY>`.
 
 #### Kontrak data Beranda (Flutter)
 
-Beranda Flutter memakai empat sumber data berikut. Semua field yang dibaca UI disediakan API.
+Beranda Flutter memakai `GET /api/dashboard` sebagai sumber utama. Bila
+request gagal (offline), aplikasi otomatis memakai riwayat lokal, katalog, dan
+artikel yang sudah dimuat sebelumnya.
 
-| Bagian Beranda | Endpoint | Field yang dipakai |
-|---|---|---|
-| Riwayat Pindai Terakhir | `GET /api/scans?device_id=...` | `plant_name`, `latin_name`, `confidence_percent`, `created_at`, `image_url`, `benefits`, `description` |
-| Daun Herbal Popular | `GET /api/plants/popular?limit=10` | `class_id`, `name`, `latin_name`, `tag`, `image_url`, `is_herbal`, `scan_count` |
-| Artikel Pilihan | `GET /api/articles` | `id`, `title`, `description`, `category`, `author_name`, `image_url`, `content`, `source_url`, `source_name`, `is_featured`, `time_ago` |
-| Filter kategori | `GET /api/plants` | `tag`, `benefit`, `description` (dipakai untuk mencocokkan kategori) |
+| Bagian Beranda | Field pada `GET /api/dashboard` |
+|---|---|
+| Kartu statistik | `summary.total_scans`, `summary.scans_today`, `summary.scans_week`, `summary.scans_herbal`, `summary.unique_plants_scanned`, `summary.herbal_plants_total`, `summary.articles_total` |
+| Riwayat Pindai Terakhir | `recent_scans[]`: `plant_name`, `latin_name`, `confidence_percent`, `created_at`, `image_url`, `benefits`, `description` |
+| Daun Herbal Popular | `popular_plants[]`: `class_id`, `name`, `latin_name`, `tag`, `image_url`, `is_herbal`, `scan_count` |
+| Artikel Pilihan | `featured_articles[]` dan `latest_articles[]`: `id`, `title`, `description`, `category`, `author_name`, `image_url`, `content`, `source_url`, `source_name`, `is_featured`, `time_ago` |
+
+Endpoint terpisah (`GET /api/scans`, `GET /api/plants/popular`,
+`GET /api/articles`, `GET /api/plants`) tetap tersedia untuk halaman lain.
 
 Catatan:
 
@@ -184,6 +197,7 @@ curl -X POST http://localhost:8000/api/classify \
   -F "image=@daun.jpg" -F "device_id=device-123"
 
 curl "http://localhost:8000/api/scans?device_id=device-123"
+curl "http://localhost:8000/api/dashboard?device_id=device-123"
 curl "http://localhost:8000/api/dashboard/summary?device_id=device-123"
 
 curl -X POST http://localhost:8000/api/admin/articles \

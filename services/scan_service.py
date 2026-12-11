@@ -9,7 +9,7 @@ import logging
 import os
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from services.firestore_service import init_firebase
@@ -246,10 +246,17 @@ def scan_stats(device_id: Optional[str] = None) -> Dict[str, Any]:
         items = [s for s in items if s.get("device_id") == wanted]
 
     today = _now().date()
+    week_start = today - timedelta(days=6)
+
+    def created_date(item: Dict[str, Any]) -> str:
+        return str(item.get("created_at", ""))[:10]
 
     def is_today(item: Dict[str, Any]) -> bool:
-        created = str(item.get("created_at", ""))
-        return created[:10] == today.isoformat()
+        return created_date(item) == today.isoformat()
+
+    def is_this_week(item: Dict[str, Any]) -> bool:
+        created = created_date(item)
+        return week_start.isoformat() <= created <= today.isoformat()
 
     counts: Dict[str, Dict[str, Any]] = {}
     for item in items:
@@ -268,7 +275,11 @@ def scan_stats(device_id: Optional[str] = None) -> Dict[str, Any]:
     return {
         "total_scans": len(items),
         "scans_today": sum(1 for item in items if is_today(item)),
+        "scans_week": sum(1 for item in items if is_this_week(item)),
         "scans_herbal": sum(1 for item in items if item.get("is_herbal")),
+        "unique_plants_scanned": len(
+            {item.get("class_id") for item in items if item.get("class_id")}
+        ),
         "top_plants": top_plants,
         "recent_scans": sorted_items[:5],
     }

@@ -128,6 +128,7 @@ def root():
             "articles": "GET /api/articles",
             "article_detail": "GET /api/articles/{article_id}",
             "scans": "GET /api/scans",
+            "dashboard": "GET /api/dashboard",
             "dashboard_summary": "GET /api/dashboard/summary",
             "admin_articles": "POST/PUT/DELETE /api/admin/articles",
             "admin_plants": "POST/PUT/DELETE /api/admin/plants",
